@@ -75,9 +75,17 @@ describe("hit points", () => {
 describe("Resonance (RP)", () => {
   it.each([["d6", 8], ["d8", 7], ["d10", 6], ["d12", 6]] as const)(
     "level 1 with a %s body has %i RP (Novice 6–8)", (die, rp) => expect(maxResonance(makeCharacter({ hitDie: die }), rs).max).toBe(rp));
-  it("grows by 2 per level", () => {
-    expect(maxResonance(makeCharacter({ level: 5 }), rs).max).toBe(15);
-    expect(maxResonance(makeCharacter({ level: 20 }), rs).max).toBe(45);
+  it("grows by 2 per level, plus the growing hit-die perk", () => {
+    // d8: 6 + 2×(L−1) + 1 + ⌊(L−1)/4⌋
+    expect(maxResonance(makeCharacter({ level: 5 }), rs).max).toBe(6 + 8 + 1 + 1);
+    expect(maxResonance(makeCharacter({ level: 20 }), rs).max).toBe(6 + 38 + 1 + 4);
+  });
+  it.each([
+    ["d6", 1, 2], ["d6", 3, 3], ["d6", 20, 11],
+    ["d8", 1, 1], ["d8", 5, 2], ["d8", 20, 5],
+    ["d10", 20, 0], ["d12", 20, 0],
+  ] as const)("%s perk at level %i is +%i RP", (die, level, perk) => {
+    expect(maxResonance(makeCharacter({ hitDie: die, level }), rs).hitDiePerk).toBe(perk);
   });
   it("includes a DM bonus", () => {
     expect(maxResonance(makeCharacter({ rpBonus: 1 }), rs).max).toBe(8);

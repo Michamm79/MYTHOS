@@ -120,11 +120,13 @@ export interface RpBreakdown {
   bonus: number;
 }
 
-/** Max RP = base + perLevel × (level − 1) + hit-die perk + DM bonus. */
+/** Max RP = base + perLevel × (level − 1) + hit-die perk (which may grow with level) + DM bonus. */
 export function maxResonance(character: Character, rules: Ruleset): RpBreakdown {
   const r = rules.resonance;
   const fromLevel = r.perLevel * (clampLevel(character.level) - 1);
-  const hitDiePerk = rulesIndex(rules).hitDice.get(character.hitDie)?.perks.rpBonus ?? 0;
+  const perks = rulesIndex(rules).hitDice.get(character.hitDie)?.perks;
+  const growth = perks && perks.rpEveryLevels > 0 ? Math.floor((clampLevel(character.level) - 1) / perks.rpEveryLevels) : 0;
+  const hitDiePerk = (perks?.rpBonus ?? 0) + growth;
   const max = Math.max(0, r.base + fromLevel + hitDiePerk + character.rpBonus);
   return { max, base: r.base, fromLevel, hitDiePerk, bonus: character.rpBonus };
 }

@@ -10,6 +10,7 @@ import {
 } from "@mythos/rules-data";
 import { IssueList, type Issue } from "./issues.js";
 import { dieFaces, rulesIndex } from "./lookup.js";
+import { validatePower } from "./power.js";
 import {
   abilityModifier,
   finalAbilityScores,
@@ -259,9 +260,30 @@ export function validateCharacter(character: Character, rules: Ruleset): Issue[]
   });
 
   // --- Affinities, XP ----------------------------------------------------------------------------------------
-  for (const a of character.affinityIds)
-    if (!idx.affinityIds.has(a)) issues.error("affinity.unknown", "affinityIds", `Unknown affinity "${a}". The DM can add it.`);
+  for (const a of character.affinityIds) {
+    const def = idx.affinities.get(a);
+    if (!def) issues.error("affinity.unknown", "affinityIds", `Unknown affinity "${a}". Propose it for the DM to approve.`);
+    else if (def.status === "pending")
+      issues.warn("affinity.pending", "affinityIds", `"${def.name}" is waiting for DM approval.`);
+  }
   if (character.affinityIds.length === 0) issues.warn("affinity.none", "affinityIds", "No affinity chosen yet.");
+
+  // --- Powers, abilities, mutations ------------------------------------------------------------
+  const dupeIds = (label: string, path: string, ids: string[]) => {
+    const seenIds = new Set<string>();
+    for (const id of ids) {
+      if (seenIds.has(id)) issues.error(`${label}.duplicate`, path, `Two ${label}s share the id "${id}".`);
+      seenIds.add(id);
+    }
+  };
+  dupeIds("power", "powers", character.powers.map((p) => p.id));
+  dupeIds("ability", "abilities", character.abilities.map((a) => a.id));
+  dupeIds("mutation", "mutations", character.mutations.map((m) => m.id));
+  for (const p of character.powers) issues.items.push(...validatePower(p, character, rules));
+  const powerIds = new Set(character.powers.map((p) => p.id));
+  for (const a of character.abilities)
+    if (!powerIds.has(a.powerId))
+      issues.error("ability.power.unknown", `abilities[${a.id}].powerId`, `"${a.name}" belongs to unknown power "${a.powerId}".`);
 
   if (character.xp !== undefined) {
     const xpLevel = levelForXp(character.xp, rules);

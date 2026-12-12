@@ -26,12 +26,17 @@ All numbers below are defaults stored as data and can be changed without code ch
 - **HP:** level 1 = full hit die + Con; later levels = fixed average (die/2 + 1) or a roll, + Con (minimum 1 per level).
 - **Proficiencies:** 2 saving throws and 2 skills from the general pool (+ hit-die perk), plus background/species/feat grants.
 - **Species:** SRD 5.2 species plus Enchala origins (to be added as data). Spell-based species benefits are adapted by the DM.
+- **Affinities:** players may propose new ones; they stay "pending" (a warning on the character) until the DM approves.
+- **Mutations (Geld):** a record added at any time, not a species. Story-driven and a normal part of society:
+  another avenue to abilities besides magic.
 - **Build advisor (planned):** reads a character's abilities (ranged vs. melee, governing stats, concentration…) and
   suggests ability increases, feats and skills at level-up. Suggestions only.
 
 ## Resonance (RP)
 
-- Max RP = 6 + 2 × (level − 1) + hit-die perk + DM bonus → 6–8 at level 1, 45 at level 20.
+- Max RP = 6 + 2 × (level − 1) + hit-die perk + DM bonus → 6–8 at level 1.
+- The hit-die RP perk grows with level so small-die bodies keep up: d6 +2 then +1 every 2 levels (+11 at 20);
+  d8 +1 then +1 every 4 levels (+5 at 20); d10 and d12 none.
 - Short rest: regain ⅓ of max, rounded up, never above max. Long rest: full. Elixirs restore RP.
 - Basic attacks are free; shaped/special abilities cost RP.
 
@@ -66,3 +71,22 @@ All numbers below are defaults stored as data and can be changed without code ch
 - **Evolution track** (e.g. Tejas Urre): evolutions gate Adept → Expert and Expert → Master, raise ceilings and apply HP-surge formulas. The DM records evolutions.
 - **Traits** (e.g. life-force drain): plug-in rule modules. At the 5% edge the software only shows "DM's call".
 - **Narrative cues** (e.g. tattoo tiers and colors per stage).
+
+## Ability limits (M2 draft numbers, editable)
+
+General ceilings by stage. Expert and Master follow the evolution rule from Adept
+(die +1 / +2, range ×1.5 / ×2, duration max(+1, ×1.5) / ×2), so evolved and promoted powers line up.
+
+| Stage | Die cap | Max dice | Range | Area | Timed duration | Targets | Bonus size | Potency |
+|---|---|---|---|---|---|---|---|---|
+| Novice | d8 | 3 | 60 ft | 10 ft | 3 rds | 2 | +2 | minor, moderate |
+| Adept | d8 | 4 | 90 ft | 15 ft | 4 rds | 3 | +2 | + major (DM approval) |
+| Expert | d10 | 6 | 135 ft | 20 ft | 6 rds | 4 | +3 | major; abstract (DM approval) |
+| Master | d12 | 8 | 180 ft | 30 ft | 8 rds | 6 | +4 | all |
+
+Category profiles adjust these per effect type (see `packages/rules-data/data/ability-rules.json`, each with its 5e anchor).
+Effect types without a profile use the general limits and are flagged for the DM.
+
+**Minimum RP cost:** 1 + 1 per extra die + 1 per die step above d6 + 1 if persistent + 1 for bonus action/reaction/free
++ 1 for major (2 for abstract) − 1 for melee. The AI may price higher; the engine only raises costs that are too low.
+Persistent abilities roll a single die.

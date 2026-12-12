@@ -33,8 +33,30 @@ describe("default ruleset", () => {
 describe("custom data", () => {
   it("accepts a DM-added unclassified affinity", () => {
     const raw = structuredClone(defaultRuleset());
-    raw.affinities.push({ id: "aura-projection", name: "Aura Projection", group: "unclassified", description: "", builtIn: false });
+    raw.affinities.push({ id: "aura-projection", name: "Aura Projection", group: "unclassified", description: "", builtIn: false, status: "approved" });
     expect(parseRuleset(raw).affinities.at(-1)?.name).toBe("Aura Projection");
+  });
+
+  it("accepts a player-proposed affinity as pending", () => {
+    const raw = structuredClone(defaultRuleset());
+    raw.affinities.push({ id: "insect-control", name: "Insect Control", group: "custom", description: "See through insects' eyes and command them.", builtIn: false, status: "pending", proposedBy: "player-2" });
+    expect(parseRuleset(raw).affinities.at(-1)).toMatchObject({ status: "pending", proposedBy: "player-2" });
+  });
+
+  it("defaults affinities to approved", () => {
+    expect(defaultRuleset().affinities.every((a) => a.status === "approved")).toBe(true);
+  });
+
+  it("rejects ability rules missing a mastery stage", () => {
+    const raw = structuredClone(defaultRuleset());
+    delete raw.abilityRules.stageCeilings.master;
+    expect(() => parseRuleset(raw)).toThrow(/stageCeilings has no entry for stage "master"/);
+  });
+
+  it("rejects target tables above the group size", () => {
+    const raw = structuredClone(defaultRuleset());
+    raw.abilityRules.gear.targetTables.buff.master = { noGear: 6, gear: 8 };
+    expect(() => parseRuleset(raw)).toThrow(/max group size of 6/);
   });
 
   it("rejects broken references", () => {

@@ -6,6 +6,7 @@ import feats from "../data/feats.json" with { type: "json" };
 import hitDice from "../data/hit-dice.json" with { type: "json" };
 import affinities from "../data/affinities.json" with { type: "json" };
 import masteryStages from "../data/mastery-stages.json" with { type: "json" };
+import abilityRules from "../data/ability-rules.json" with { type: "json" };
 import { Ruleset, type Grants } from "./schemas.js";
 
 export * from "./schemas.js";
@@ -54,6 +55,29 @@ export function checkRulesetIntegrity(rs: Ruleset): string[] {
     if (!feat) problems.push(`background "${b.id}" references unknown feat "${b.originFeat}"`);
     else if (feat.category !== "origin") problems.push(`background "${b.id}" feat "${feat.id}" is not an origin feat`);
   }
+  const stageIds = rs.masteryStages.map((m) => m.id);
+  const ar = rs.abilityRules;
+  dupes("category", ar.categories.map((c) => c.id));
+  const perStage = (label: string, table: Record<string, unknown>) => {
+    for (const id of stageIds) if (!(id in table)) problems.push(`${label} has no entry for stage "${id}"`);
+    for (const id of Object.keys(table)) if (!stageIds.includes(id)) problems.push(`${label} has unknown stage "${id}"`);
+  };
+  perStage("stageCeilings", ar.stageCeilings);
+  perStage("gear.noGear.scopeMultiplierByStage", ar.gear.noGear.scopeMultiplierByStage);
+  perStage("gear.withGear.rollBonusByStage", ar.gear.withGear.rollBonusByStage);
+  perStage("gear.targetTables.buff", ar.gear.targetTables.buff);
+  perStage("gear.targetTables.debuff", ar.gear.targetTables.debuff);
+  for (const c of ar.categories) {
+    if (c.minStage && !stageIds.includes(c.minStage)) problems.push(`category "${c.id}" has unknown minStage "${c.minStage}"`);
+    if (c.rangeCapByStage) perStage(`category "${c.id}" rangeCapByStage`, c.rangeCapByStage);
+  }
+  const categoryIds = new Set(ar.categories.map((c) => c.id));
+  for (const id of ar.gear.withGear.allowedCategories ?? [])
+    if (!categoryIds.has(id)) problems.push(`gear allowance lists unknown category "${id}"`);
+  for (const row of [...Object.values(ar.gear.targetTables.buff), ...Object.values(ar.gear.targetTables.debuff)])
+    if (row.noGear > ar.gear.maxGroupSize || row.gear > ar.gear.maxGroupSize)
+      problems.push(`a target table exceeds the max group size of ${ar.gear.maxGroupSize}`);
+
   for (const [score] of Object.entries(rs.creation.pointBuy.costs)) {
     if (!Number.isInteger(Number(score))) problems.push(`point-buy cost key "${score}" is not a number`);
   }
@@ -71,5 +95,6 @@ export function defaultRuleset(): Ruleset {
     hitDice,
     affinities,
     masteryStages,
+    abilityRules,
   });
 }
