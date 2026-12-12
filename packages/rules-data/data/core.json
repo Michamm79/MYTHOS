@@ -1,0 +1,25 @@
+{
+  "id": "mythos-default",
+  "version": 1,
+  "name": "MYTHOS default rules (SRD 5.2 base)",
+  "attribution": "This work includes material from the System Reference Document 5.2 (\"SRD 5.2\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+  "creation": {
+    "standardArray": [15, 14, 13, 12, 10, 8],
+    "pointBuy": { "budget": 27, "costs": { "8": 0, "9": 1, "10": 2, "11": 3, "12": 4, "13": 5, "14": 7, "15": 9 } },
+    "rolled": { "min": 3, "max": 18 },
+    "maxScore": 20,
+    "savingThrowPicks": 2,
+    "skillPicks": 2
+  },
+  "progression": {
+    "xpThresholds": [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000],
+    "proficiencyBonus": [2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6],
+    "generalFeatLevels": [4, 8, 12, 16],
+    "epicBoonLevels": [19]
+  },
+  "resonance": {
+    "base": 6,
+    "perLevel": 2,
+    "shortRest": { "numerator": 1, "denominator": 3 }
+  }
+}

@@ -1,0 +1,10 @@
+[
+  { "id": "acolyte", "name": "Acolyte", "source": "srd-5.2", "abilityOptions": ["int", "wis", "cha"],
+    "originFeat": "magic-initiate", "tool": "Calligrapher's Supplies", "grants": { "skills": ["insight", "religion"] } },
+  { "id": "criminal", "name": "Criminal", "source": "srd-5.2", "abilityOptions": ["dex", "con", "int"],
+    "originFeat": "alert", "tool": "Thieves' Tools", "grants": { "skills": ["sleight-of-hand", "stealth"] } },
+  { "id": "sage", "name": "Sage", "source": "srd-5.2", "abilityOptions": ["con", "int", "wis"],
+    "originFeat": "magic-initiate", "tool": "Calligrapher's Supplies", "grants": { "skills": ["arcana", "history"] } },
+  { "id": "soldier", "name": "Soldier", "source": "srd-5.2", "abilityOptions": ["str", "dex", "con"],
+    "originFeat": "savage-attacker", "tool": "One kind of Gaming Set", "grants": { "skills": ["athletics", "intimidation"] } }
+]

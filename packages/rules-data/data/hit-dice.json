@@ -1,0 +1,6 @@
+[
+  { "die": "d6",  "label": "Slight frame: more of you is soul than body.", "perks": { "rpBonus": 2, "extraSkillChoices": 1 } },
+  { "die": "d8",  "label": "Balanced: body and soul in step.",            "perks": { "rpBonus": 1, "extraSkillChoices": 1 } },
+  { "die": "d10", "label": "Hardy: trained body, steady soul.",           "perks": { "rpBonus": 0, "extraSkillChoices": 1 } },
+  { "die": "d12", "label": "Juggernaut: all body, no extras.",            "perks": { "rpBonus": 0, "extraSkillChoices": 0 } }
+]

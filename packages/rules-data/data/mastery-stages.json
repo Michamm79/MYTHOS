@@ -1,0 +1,6 @@
+[
+  { "id": "novice", "name": "Novice", "order": 0 },
+  { "id": "adept",  "name": "Adept",  "order": 1 },
+  { "id": "expert", "name": "Expert", "order": 2 },
+  { "id": "master", "name": "Master", "order": 3 }
+]

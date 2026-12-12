@@ -1,0 +1,16 @@
+[
+  { "id": "fire",       "name": "Fire",       "group": "elemental", "builtIn": true },
+  { "id": "water",      "name": "Water",      "group": "elemental", "builtIn": true },
+  { "id": "earth",      "name": "Earth",      "group": "elemental", "builtIn": true },
+  { "id": "air",        "name": "Air",        "group": "elemental", "builtIn": true },
+  { "id": "lightning",  "name": "Lightning",  "group": "elemental", "builtIn": true },
+  { "id": "ice",        "name": "Ice",        "group": "elemental", "builtIn": true },
+  { "id": "metal",      "name": "Metal",      "group": "elemental", "builtIn": true },
+  { "id": "light",      "name": "Light",      "group": "other",     "builtIn": true },
+  { "id": "shadow",     "name": "Shadow",     "group": "other",     "builtIn": true },
+  { "id": "spatial",    "name": "Spatial",    "group": "other",     "builtIn": true },
+  { "id": "biological", "name": "Biological", "group": "other",    "builtIn": true },
+  { "id": "psychic",    "name": "Psychic",    "group": "other",     "builtIn": true },
+  { "id": "spiritual",  "name": "Spiritual",  "group": "other",     "builtIn": true },
+  { "id": "sound",      "name": "Sound",      "group": "other",     "builtIn": true }
+]

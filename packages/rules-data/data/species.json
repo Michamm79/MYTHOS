@@ -1,0 +1,59 @@
+[
+  { "id": "dragonborn", "name": "Dragonborn", "source": "srd-5.2", "sizes": ["Medium"], "speed": 30, "darkvision": 60,
+    "traits": [
+      { "name": "Draconic Ancestry", "summary": "Choose a dragon lineage; it sets your breath weapon and resistance damage type." },
+      { "name": "Breath Weapon", "summary": "Exhale a cone or line of your ancestry's damage type; uses recover on a long rest." },
+      { "name": "Damage Resistance", "summary": "Resistance to your ancestry's damage type." },
+      { "name": "Draconic Flight", "summary": "From level 5, briefly sprout spectral wings once per long rest." }
+    ] },
+  { "id": "dwarf", "name": "Dwarf", "source": "srd-5.2", "sizes": ["Medium"], "speed": 30, "darkvision": 120,
+    "traits": [
+      { "name": "Dwarven Resilience", "summary": "Resistance to poison damage and advantage on saves against being poisoned." },
+      { "name": "Dwarven Toughness", "summary": "Max HP +1 per level." },
+      { "name": "Stonecunning", "summary": "Briefly gain tremorsense while on stone; uses scale with proficiency bonus." }
+    ],
+    "grants": { "hpPerLevel": 1 } },
+  { "id": "elf", "name": "Elf", "source": "srd-5.2", "sizes": ["Medium"], "speed": 30, "darkvision": 60,
+    "traits": [
+      { "name": "Elven Lineage", "summary": "A lineage (drow, high, wood) with extra benefits; DM adapts any spell-based ones to MYTHOS." },
+      { "name": "Fey Ancestry", "summary": "Advantage on saves against being charmed." },
+      { "name": "Keen Senses", "summary": "Proficiency in Insight, Perception or Survival." },
+      { "name": "Trance", "summary": "A long rest takes 4 hours of meditative trance." }
+    ],
+    "grants": { "skillChoices": { "count": 1, "from": ["insight", "perception", "survival"] } } },
+  { "id": "gnome", "name": "Gnome", "source": "srd-5.2", "sizes": ["Small"], "speed": 30, "darkvision": 60,
+    "traits": [
+      { "name": "Gnomish Cunning", "summary": "Advantage on Intelligence, Wisdom and Charisma saves." },
+      { "name": "Gnomish Lineage", "summary": "A forest or rock lineage; DM adapts any spell-based benefits to MYTHOS." }
+    ] },
+  { "id": "goliath", "name": "Goliath", "source": "srd-5.2", "sizes": ["Medium"], "speed": 35,
+    "traits": [
+      { "name": "Giant Ancestry", "summary": "A supernatural boon from a giant lineage; uses scale with proficiency bonus." },
+      { "name": "Large Form", "summary": "From level 5, become Large for a short time once per long rest." },
+      { "name": "Powerful Build", "summary": "Advantage on ending the grappled condition; count as one size larger for carrying." }
+    ] },
+  { "id": "halfling", "name": "Halfling", "source": "srd-5.2", "sizes": ["Small"], "speed": 30,
+    "traits": [
+      { "name": "Brave", "summary": "Advantage on saves against being frightened." },
+      { "name": "Halfling Nimbleness", "summary": "Move through the space of larger creatures." },
+      { "name": "Luck", "summary": "Reroll a 1 on a d20 test." },
+      { "name": "Naturally Stealthy", "summary": "Can hide behind a creature at least one size larger." }
+    ] },
+  { "id": "human", "name": "Human", "source": "srd-5.2", "sizes": ["Medium", "Small"], "speed": 30,
+    "traits": [
+      { "name": "Resourceful", "summary": "Gain Heroic Inspiration after each long rest." },
+      { "name": "Skillful", "summary": "Proficiency in one skill of your choice." },
+      { "name": "Versatile", "summary": "Gain an origin feat of your choice." }
+    ],
+    "grants": { "skillChoices": { "count": 1 }, "originFeatChoice": true } },
+  { "id": "orc", "name": "Orc", "source": "srd-5.2", "sizes": ["Medium"], "speed": 30, "darkvision": 120,
+    "traits": [
+      { "name": "Adrenaline Rush", "summary": "Dash as a bonus action and gain temporary HP; uses scale with proficiency bonus." },
+      { "name": "Relentless Endurance", "summary": "Once per long rest, drop to 1 HP instead of 0." }
+    ] },
+  { "id": "tiefling", "name": "Tiefling", "source": "srd-5.2", "sizes": ["Medium", "Small"], "speed": 30, "darkvision": 60,
+    "traits": [
+      { "name": "Fiendish Legacy", "summary": "A legacy (abyssal, chthonic, infernal) with a resistance; DM adapts any spell-based benefits to MYTHOS." },
+      { "name": "Otherworldly Presence", "summary": "A minor supernatural presence; DM adapts the spell-based benefit to MYTHOS." }
+    ] }
+]
