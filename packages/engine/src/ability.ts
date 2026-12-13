@@ -53,6 +53,7 @@ export interface ComponentLimits {
   maxDice: number;
   rangeFeet: number;
   areaFeet: number;
+  speedFeet: number;
   targets: number;
   magnitude: number;
 }
@@ -64,7 +65,7 @@ export interface CastProfile {
   rollBonus: number;
   /** Extra RP to cast at full strength without gear, or null when nothing is reduced. */
   pushThroughRp: number | null;
-  components: { range: AbilityRange; areaFeet?: number; targets: number }[];
+  components: { range: AbilityRange; areaFeet?: number; speedFeet?: number; targets: number }[];
   duration: AbilityDuration;
   notes: string[];
 }
@@ -126,6 +127,7 @@ export function componentLimits(
     maxDice,
     rangeFeet: cat.rangeCapByStage?.[stage] ?? roundFeet(ceiling.rangeFeet * cat.rangeMultiplier, ar.feetStep),
     areaFeet: ceiling.areaFeet,
+    speedFeet: ceiling.speedFeet,
     targets: Math.min(targets, ar.gear.maxGroupSize),
     magnitude: ceiling.magnitude,
   };
@@ -212,6 +214,11 @@ export function checkAbility(input: Ability, ctx: AbilityContext): AbilityCheck 
     if (comp.area && comp.area.feet > lim.areaFeet) {
       adjust(`${path}.area.feet`, comp.area.feet, lim.areaFeet, `${sName} areas are at most ${lim.areaFeet} ft.`);
       comp.area.feet = lim.areaFeet;
+    }
+    if (comp.speed && comp.speed.feet > lim.speedFeet) {
+      const what = comp.speed.mode === "teleport" ? "teleports reach" : `${comp.speed.mode} speeds are`;
+      adjust(`${path}.speed.feet`, comp.speed.feet, lim.speedFeet, `${sName} ${what} at most ${lim.speedFeet} ft.`);
+      comp.speed.feet = lim.speedFeet;
     }
     if (comp.targets > lim.targets) {
       const why =
@@ -348,6 +355,8 @@ function upgradeHeadroom(
       return comp.range.kind === "ranged" || comp.range.kind === "reach" ? lim.rangeFeet - comp.range.feet : null;
     case "area":
       return comp.area ? lim.areaFeet - comp.area.feet : null;
+    case "speed":
+      return comp.speed ? lim.speedFeet - comp.speed.feet : null;
     case "duration":
       return duration.kind === "rounds" ? durationCap - duration.rounds : null;
     case "targets":
@@ -371,7 +380,7 @@ export function castProfile(ability: Ability, profiles: CategoryProfile[], ctx: 
       academyGear: true,
       rollBonus,
       pushThroughRp: null,
-      components: ability.components.map((c) => ({ range: c.range, ...(c.area ? { areaFeet: c.area.feet } : {}), targets: c.targets })),
+      components: ability.components.map((c) => ({ range: c.range, ...(c.area ? { areaFeet: c.area.feet } : {}), ...(c.speed ? { speedFeet: c.speed.feet } : {}), targets: c.targets })),
       duration: ability.duration,
       notes,
     };
@@ -397,13 +406,15 @@ export function castProfile(ability: Ability, profiles: CategoryProfile[], ctx: 
   let anyScope = false;
   const components = ability.components.map((c, i) => {
     const scoped = mult < 1 && profiles[i]?.gearMode === "scope" && !c.overrideCeilings;
-    if (!scoped) return { range: c.range, ...(c.area ? { areaFeet: c.area.feet } : {}), targets: c.targets };
+    if (!scoped) return { range: c.range, ...(c.area ? { areaFeet: c.area.feet } : {}), ...(c.speed ? { speedFeet: c.speed.feet } : {}), targets: c.targets };
     anyScope = true;
     const range = ng.shrinkRangeKinds.includes(c.range.kind) && c.range.feet > 0 ? { ...c.range, feet: shrinkFeet(c.range.feet) } : c.range;
     if (range.feet !== c.range.feet) notes.push(`Without gear: range ${c.range.feet} → ${range.feet} ft.`);
     const areaFeet = c.area ? shrinkFeet(c.area.feet) : undefined;
     if (c.area && areaFeet !== c.area.feet) notes.push(`Without gear: area ${c.area.feet} → ${areaFeet} ft.`);
-    return { range, ...(areaFeet !== undefined ? { areaFeet } : {}), targets: c.targets };
+    const speedFeet = c.speed ? shrinkFeet(c.speed.feet) : undefined;
+    if (c.speed && speedFeet !== c.speed.feet) notes.push(`Without gear: ${c.speed.mode} ${c.speed.feet} → ${speedFeet} ft.`);
+    return { range, ...(areaFeet !== undefined ? { areaFeet } : {}), ...(speedFeet !== undefined ? { speedFeet } : {}), targets: c.targets };
   });
 
   let duration = ability.duration;

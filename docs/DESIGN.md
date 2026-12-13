@@ -72,22 +72,31 @@ All numbers below are defaults stored as data and can be changed without code ch
 ## Powers with special modules
 
 - A power has a name, affinity, mastery stage and optional modules. Most powers have none.
-- **Evolution track** (e.g. Tejas Urre): evolutions gate Specialist → Expert and Expert → Master, raise ceilings and apply HP-surge formulas. The DM records evolutions.
+- **Only Tejas Urre uses evolutions and the life-force drain.** Both are opt-in modules stored on his power record;
+  nothing in the shared ruleset turns them on, and every other power simply fails a cast when RP runs out and is promoted
+  normally through all five stages. From M5 these fields are DM-only: players can't add them to a power.
+- **Evolution track:** Evolution 1 takes Adept → Specialist, Evolution 2 takes Specialist → Expert; Master is reached
+  by normal promotion. Evolutions are DM-recorded at a turning point in the campaign and can happen **at any earlier
+  stage** (the power jumps straight to the gated stage). Each raises ceilings and applies the HP surge.
 - **Traits** (e.g. life-force drain): plug-in rule modules. At the 5% edge the software only shows "DM's call".
 - **Narrative cues** (e.g. tattoo tiers and colors per stage).
 
 ## Ability limits (M2 draft numbers, editable)
 
-General ceilings by stage. Expert and Master follow the evolution rule from Specialist
-(die +1 / +2, range ×1.5 / ×2, duration max(+1, ×1.5) / ×2), so evolved and promoted powers line up.
+General ceilings by stage. An evolved power's ceilings come from its evolution step instead (see the power record).
 
-| Stage | Die cap | Max dice | Range | Area | Timed duration | Targets | Bonus size | Potency |
-|---|---|---|---|---|---|---|---|---|
-| Novice | d8 | 3 | 60 ft | 10 ft | 3 rds | 2 | +2 | minor, moderate |
-| Adept | d8 | 4 | 75 ft | 10 ft | 4 rds | 3 | +2 | minor, moderate |
-| Specialist | d8 | 5 | 90 ft | 15 ft | 4 rds | 3 | +3 | + major (DM approval) |
-| Expert | d10 | 6 | 135 ft | 20 ft | 6 rds | 4 | +3 | major; abstract (DM approval) |
-| Master | d12 | 8 | 180 ft | 30 ft | 8 rds | 6 | +4 | all |
+| Stage | Die cap | Max dice | Range | Area | Speed | Timed duration | Targets | Bonus size | Potency |
+|---|---|---|---|---|---|---|---|---|---|
+| Novice | d8 | 3 | 60 ft | 10 ft | 10 ft | 3 rds | 2 | +2 | minor, moderate |
+| Adept | d8 | 4 | 75 ft | 10 ft | 20 ft | 4 rds | 3 | +2 | minor, moderate |
+| Specialist | d8 | 5 | 90 ft | 15 ft | 30 ft | 4 rds | 3 | +3 | all |
+| Expert | d10 | 6 | 135 ft | 20 ft | 45 ft | 6 rds | 4 | +3 | all |
+| Master | d12 | 8 | 180 ft | 30 ft | 60 ft | 8 rds | 6 | +4 | all |
+
+**Creative freedom from Specialist:** every kind of effect is open at Specialist, including major and abstract ones
+(abstract effects are still always reviewed by the DM). The rules limit *how much* (duration, speed, dice, cost),
+never *whether*: e.g. flying is a Movement effect whose speed and duration are capped, never forbidden.
+Speed (fly, swim, climb, burrow, walk, or teleport distance) shrinks without Academy gear like range and area.
 
 Category profiles adjust these per effect type (see `packages/rules-data/data/ability-rules.json`, each with its 5e anchor).
 Effect types without a profile use the general limits and are flagged for the DM.
@@ -121,9 +130,13 @@ A module can pay missing RP, add a "roll normally" cost, show a status, and act 
 - Long rest recovery of max HP lost: up to 25% lost → ½ back; up to 50% → ⅖; more → ⅓ (rounded down).
   The rest becomes permanent attrition until an evolution.
 
-## Evolution HP surge (to be revisited in the evolution discussion)
+## Evolution HP surge (Tejas Urre)
 
-Configured per evolution step. The new max becomes the baseline and clears attrition; current HP rises by the gain.
-- No loss: current max × 1.5. Smaller loss: current max × 1.5.
-- Significant loss (≥ 25% below normal): normal max (or a reroll) × 1.5.
-- Last stand (evolving while a trait is at the edge): (normal max + one level of HP) × 1.5.
+Configured per evolution step on his power.
+- The new max HP = his **full max HP for his level × 1.5**: any max HP lost so far is negated, and he heals to the new max.
+  E.g. 100 → 150. The new max becomes his baseline; later levels add on top, and a second evolution builds on it (150 → 225).
+- **Reroll option:** the player may reroll their hit dice for every level after the first, then × 1.5. The reroll replaces
+  the stored HP rolls (it can come out lower).
+- **Last stand** (evolving while the drain is at the edge): one more level of HP is added before × 1.5 (from the reference).
+- Recording an evolution keeps an **optional story note** and date in the power's history, and flags the power's abilities
+  for the **"grow this ability"** step (built in M7: re-describe, AI re-proposes within the new ceilings, DM approves).

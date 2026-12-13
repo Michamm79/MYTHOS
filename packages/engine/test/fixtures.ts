@@ -25,12 +25,15 @@ export function makePower(overrides: Partial<PowerInput> = {}): Power {
   return Power.parse({ id: "flame", name: "Test Flame", affinityId: "fire", masteryStage: "novice", ...overrides });
 }
 
-/** An evolution track shaped like the Tejas Urre reference: two story-triggered evolutions gating Expert and Master. */
+/**
+ * An evolution track shaped like the Tejas Urre plan: Evolution 1 takes Adept to Specialist, Evolution 2
+ * takes Specialist to Expert, and Master is reached by normal promotion.
+ */
 export const twoEvolutionTrack: PowerInput["evolutionTrack"] = [
-  { name: "Evolution 1", gatesStage: "expert",
-    ceilings: { from: "specialist", dieSteps: 1, rangeMultiplier: 1.5, duration: { addRounds: 1, multiplier: 1.5, pick: "larger" } } },
-  { name: "Evolution 2", gatesStage: "master",
-    ceilings: { from: "specialist", dieSteps: 2, rangeMultiplier: 2, duration: { multiplier: 2 } } },
+  { name: "Evolution 1", gatesStage: "specialist",
+    ceilings: { from: "adept", dieSteps: 1, rangeMultiplier: 1.5, duration: { addRounds: 1, multiplier: 1.5, pick: "larger" } } },
+  { name: "Evolution 2", gatesStage: "expert",
+    ceilings: { from: "adept", dieSteps: 2, rangeMultiplier: 2, duration: { multiplier: 2 } } },
 ];
 
 export function makeAbility(overrides: Partial<AbilityInput> = {}): Ability {

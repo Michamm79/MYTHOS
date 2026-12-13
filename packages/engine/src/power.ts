@@ -126,26 +126,27 @@ export function promotePower(power: Power, rules: Ruleset): PromotionResult {
 }
 
 export type EvolutionResult =
-  | { ok: true; power: Power; evolution: EvolutionStep }
-  | { ok: false; reason: "no-evolution-left" | "not-ready"; message: string };
+  | { ok: true; power: Power; evolution: EvolutionStep; fromStage: string }
+  | { ok: false; reason: "no-evolution-left" | "already-past"; message: string };
 
 /**
  * DM records the power's next evolution: a permanent, story-triggered change that unlocks the gated stage.
- * The power must be at the stage just before the gate.
+ * It can happen at any earlier stage (a pivotal moment doesn't wait for training): the power jumps
+ * straight to the gated stage. Stages after the last gate are reached by normal promotion.
  */
 export function applyEvolution(power: Power, rules: Ruleset): EvolutionResult {
   const evolution = power.evolutionTrack[power.evolutionsApplied];
   if (!evolution) return { ok: false, reason: "no-evolution-left", message: "This power has no evolutions left." };
-  const gate = stageIndex(evolution.gatesStage, rules);
-  if (stageIndex(power.masteryStage, rules) !== gate - 1)
+  if (stageIndex(power.masteryStage, rules) >= stageIndex(evolution.gatesStage, rules))
     return {
       ok: false,
-      reason: "not-ready",
-      message: `"${evolution.name}" unlocks ${stageName(evolution.gatesStage, rules)}; the power must reach ${stageName(rulesIndex(rules).stageOrder[gate - 1]!, rules)} first.`,
+      reason: "already-past",
+      message: `"${evolution.name}" unlocks ${stageName(evolution.gatesStage, rules)}, but the power is already at ${stageName(power.masteryStage, rules)}.`,
     };
   return {
     ok: true,
     evolution,
+    fromStage: power.masteryStage,
     power: { ...power, masteryStage: evolution.gatesStage, evolutionsApplied: power.evolutionsApplied + 1 },
   };
 }

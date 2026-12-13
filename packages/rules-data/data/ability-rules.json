@@ -6,6 +6,7 @@
       "maxDice": 3,
       "rangeFeet": 60,
       "areaFeet": 10,
+      "speedFeet": 10,
       "durationRounds": 3,
       "targets": 2,
       "magnitude": 2,
@@ -21,6 +22,7 @@
       "maxDice": 4,
       "rangeFeet": 75,
       "areaFeet": 10,
+      "speedFeet": 20,
       "durationRounds": 4,
       "targets": 3,
       "magnitude": 2,
@@ -36,14 +38,15 @@
       "maxDice": 5,
       "rangeFeet": 90,
       "areaFeet": 15,
+      "speedFeet": 30,
       "durationRounds": 4,
       "targets": 3,
       "magnitude": 3,
       "potency": {
         "minor": "allowed",
         "moderate": "allowed",
-        "major": "dm-approval",
-        "abstract": "locked"
+        "major": "allowed",
+        "abstract": "allowed"
       }
     },
     "expert": {
@@ -51,6 +54,7 @@
       "maxDice": 6,
       "rangeFeet": 135,
       "areaFeet": 20,
+      "speedFeet": 45,
       "durationRounds": 6,
       "targets": 4,
       "magnitude": 3,
@@ -58,7 +62,7 @@
         "minor": "allowed",
         "moderate": "allowed",
         "major": "allowed",
-        "abstract": "dm-approval"
+        "abstract": "allowed"
       }
     },
     "master": {
@@ -66,6 +70,7 @@
       "maxDice": 8,
       "rangeFeet": 180,
       "areaFeet": 30,
+      "speedFeet": 60,
       "durationRounds": 8,
       "targets": 6,
       "magnitude": 4,
@@ -131,7 +136,7 @@
       "id": "debuff",
       "name": "Debuff",
       "description": "Hinders enemies: penalties, disadvantage. Never weakened by going without gear; gear changes its reach.",
-      "anchor": "Bane (−1d4, 3 creatures); Hex; Ray of Enfeeblement",
+      "anchor": "Bane (\u22121d4, 3 creatures); Hex; Ray of Enfeeblement",
       "usesDice": true,
       "maxDice": 1,
       "targetMode": "debuff",
@@ -174,9 +179,16 @@
       "diceCountDelta": -1
     },
     {
+      "id": "movement",
+      "name": "Movement",
+      "description": "Grants or changes movement: flying, swimming, climbing, burrowing, short teleports, extra speed. Limited by speed, duration and cost, never forbidden.",
+      "anchor": "Longstrider; Fly; Misty Step",
+      "usesDice": false
+    },
+    {
       "id": "utility",
       "name": "Utility",
-      "description": "Movement, manipulation, illusion, scouting and everything else practical.",
+      "description": "Manipulation, illusion, scouting and everything else practical.",
       "anchor": "Mage Hand; Minor Illusion; Misty Step",
       "usesDice": false
     },
@@ -187,7 +199,7 @@
       "anchor": "Zone of Truth (closest SRD analogue)",
       "usesDice": true,
       "diceCountDelta": -1,
-      "minStage": "expert",
+      "minStage": "specialist",
       "alwaysDmReview": true
     }
   ],

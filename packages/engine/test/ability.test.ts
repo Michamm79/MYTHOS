@@ -160,18 +160,19 @@ describe("damage and healing ceilings", () => {
 describe("potency and categories", () => {
   const ofPotency = (potency: "major" | "abstract", category = "control") =>
     makeAbility({ components: [{ category, summary: "", range: { kind: "ranged", feet: 30 }, potency, delivery: "save", saveAbility: "wis" }], actions: [{ type: "action", rpCost: 5 }] });
-  it("major effects are locked through Adept, need DM approval at Specialist, open at Expert", () => {
+  it("major effects are locked through Adept and open from Specialist", () => {
     expect(codes(check(ofPotency("major")))).toContain("potency.locked");
     expect(codes(check(ofPotency("major"), { stage: "adept" }))).toContain("potency.locked");
-    expect(codes(check(ofPotency("major"), { stage: "specialist" }))).toEqual(["potency.dmApproval"]);
+    expect(codes(check(ofPotency("major"), { stage: "specialist" }))).toEqual([]);
     expect(codes(check(ofPotency("major"), { stage: "expert" }))).toEqual([]);
   });
   it("major potency costs 1 more RP", () => {
     expect(check(ofPotency("major"), { stage: "expert" }).minimumCosts).toEqual([2]);
   });
-  it("abstract effects unlock at Expert and are always reviewed", () => {
+  it("abstract effects open at Specialist and are always reviewed", () => {
     expect(codes(check(ofPotency("abstract", "abstract"), { stage: "adept" }))).toEqual(expect.arrayContaining(["category.locked", "dm.review", "potency.locked"]));
-    expect(codes(check(ofPotency("abstract", "abstract"), { stage: "expert" }))).toEqual(["dm.review", "potency.dmApproval"]);
+    expect(codes(check(ofPotency("abstract", "abstract"), { stage: "specialist" }))).toEqual(["dm.review"]);
+    expect(codes(check(ofPotency("abstract", "abstract"), { stage: "expert" }))).toEqual(["dm.review"]);
   });
   it("an effect type with no profile yet uses the general limits", () => {
     const swarm = makeAbility({ components: [{ category: "insect-swarm", summary: "", dice: { count: 4, die: "d4" }, range: { kind: "ranged", feet: 90 } }], actions: [{ type: "action", rpCost: 4 }] });
@@ -188,16 +189,38 @@ describe("potency and categories", () => {
 });
 
 describe("evolutions raise the ceilings", () => {
-  it("after Evolution 1, a power can roll d10s out to 135 ft", () => {
-    const power = makePower({ masteryStage: "specialist", evolutionTrack: twoEvolutionTrack });
+  it("after Evolution 1 (Adept → Specialist), a power can roll d10s out to 115 ft", () => {
+    const power = makePower({ masteryStage: "adept", evolutionTrack: twoEvolutionTrack });
     const evolved = applyEvolution(power, rs);
     if (!evolved.ok) throw new Error(evolved.message);
-    const bolt = makeAbility({ components: [{ category: "ranged-damage", summary: "", dice: { count: 1, die: "d10" }, range: { kind: "ranged", feet: 135 } }], actions: [{ type: "action", rpCost: 3 }] });
+    const bolt = makeAbility({ components: [{ category: "ranged-damage", summary: "", dice: { count: 1, die: "d10" }, range: { kind: "ranged", feet: 115 } }], actions: [{ type: "action", rpCost: 3 }] });
     const before = checkAbility(bolt, { character: makeCharacter(), power, rules: rs });
     const after = checkAbility(bolt, { character: makeCharacter(), power: evolved.power, rules: rs });
-    expect(before.ability.components[0]).toMatchObject({ dice: { die: "d8" }, range: { feet: 90 } });
+    expect(before.ability.components[0]).toMatchObject({ dice: { die: "d8" }, range: { feet: 75 } });
     expect(after.adjustments).toEqual([]);
-    expect(after.ceilingSource).toBe("Evolution 1 (from Specialist ceilings)");
+    expect(after.ceilingSource).toBe("Evolution 1 (from Adept ceilings)");
+  });
+});
+
+describe("movement (e.g. Fly) is limited, never forbidden", () => {
+  const fly = (feet: number, extra: Record<string, unknown> = {}) =>
+    makeAbility({ components: [{ category: "movement", summary: "Flies on flame", range: { kind: "self", feet: 0 }, speed: { mode: "fly", feet } }],
+      actions: [{ type: "action", rpCost: 1 }], duration: { kind: "rounds", rounds: 10 }, ...extra });
+  it("is allowed even at Novice, with speed and duration capped", () => {
+    const r = check(fly(60));
+    expect(r.issues.filter((i) => i.severity === "error")).toEqual([]);
+    expect(r.ability.components[0]!.speed).toEqual({ mode: "fly", feet: 10 });
+    expect(r.ability.duration).toEqual({ kind: "rounds", rounds: 3 });
+  });
+  it("speed ceilings rise with mastery: Specialist 30 ft, Master 60 ft", () => {
+    expect(check(fly(60), { stage: "specialist" }).ability.components[0]!.speed!.feet).toBe(30);
+    expect(check(fly(60), { stage: "master" }).adjustments.filter((a) => a.path.includes("speed"))).toEqual([]);
+  });
+  it("speed upgrades stop at the ceiling, and no gear trims speed", () => {
+    const r = check(fly(20, { upgrades: [{ summary: "+5 ft", rpCost: 1, kind: "speed", amount: 5, maxTimes: 5 }] }), { stage: "specialist" });
+    expect(r.ability.upgrades[0]!.maxTimes).toBe(2);
+    expect(r.cast.components[0]!.speedFeet).toBe(20); // Specialist without gear: ×0.9 rounds back to 20
+    expect(check(fly(30), { stage: "specialist" }).cast.notes.join(" ")).toMatch(/fly 30 → 25 ft/);
   });
 });
 

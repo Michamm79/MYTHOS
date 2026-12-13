@@ -145,6 +145,8 @@ export const StageCeiling = z.object({
   maxDice: z.number().int().min(1),
   rangeFeet: z.number().int().min(0),
   areaFeet: z.number().int().min(0),
+  /** Largest movement speed (or teleport distance) an ability can grant, in feet. */
+  speedFeet: z.number().int().min(0),
   durationRounds: z.number().int().min(1),
   /** Targets for effects not covered by the buff/debuff tables. */
   targets: z.number().int().min(1),
@@ -364,15 +366,14 @@ export const EvolutionCeilings = z.object({
 export type EvolutionCeilings = z.infer<typeof EvolutionCeilings>;
 
 /**
- * HP surge when an evolution happens; the result becomes the new max HP baseline.
- * - no max HP lost: current max × multiplier
- * - significant loss (≥ significantLossFraction below the normal max): normal max (or a reroll) × multiplier
- * - smaller loss: current max × multiplier
- * - last stand (evolving at the edge): (normal max + one more level of HP) × multiplier
+ * HP surge when an evolution happens. Any max HP lost so far is negated: the new max is the
+ * character's full max HP for their level (or a reroll of it, at the player's option) × multiplier,
+ * and they heal to that new max. The new max becomes the baseline that later levels add to.
+ * Evolving at the edge (a last stand) first adds `lastStandExtraLevels` more levels of HP.
  */
 export const HpSurge = z.object({
   multiplier: z.number().positive().default(1.5),
-  significantLossFraction: z.number().min(0).max(1).default(0.25),
+  allowReroll: z.boolean().default(true),
   lastStandExtraLevels: z.number().int().min(0).default(1),
 });
 export type HpSurge = z.infer<typeof HpSurge>;
@@ -387,6 +388,18 @@ export const EvolutionStep = z.object({
   description: z.string().default(""),
 });
 export type EvolutionStep = z.infer<typeof EvolutionStep>;
+
+/** One recorded evolution, kept as campaign history. */
+export const EvolutionRecord = z.object({
+  evolution: z.string(),
+  fromStage: Id,
+  toStage: Id,
+  /** Optional story note: the moment that triggered it. */
+  note: z.string().default(""),
+  /** When it happened, as the DM writes it (in-game or real date). */
+  when: z.string().default(""),
+});
+export type EvolutionRecord = z.infer<typeof EvolutionRecord>;
 
 export const NarrativeCue = z.object({
   /** Mastery stage id, or "any". */
@@ -412,6 +425,7 @@ export const Power = z.object({
   evolutionTrack: z.array(EvolutionStep).default([]),
   /** How many evolutions the DM has recorded. */
   evolutionsApplied: z.number().int().min(0).default(0),
+  evolutionLog: z.array(EvolutionRecord).default([]),
   narrativeCues: z.array(NarrativeCue).default([]),
   /** Optional rule modules (e.g. "life-force-drain"), each with its own settings. */
   traits: z.array(TraitAttachment).default([]),
@@ -443,6 +457,8 @@ export const AbilityComponent = z.object({
   saveAbility: AbilityKey.optional(),
   range: AbilityRange,
   area: z.object({ shape: z.enum(["radius", "cone", "line", "cube"]), feet: z.number().int().min(0) }).optional(),
+  /** Movement the effect grants: a speed, or the distance of a teleport. */
+  speed: z.object({ mode: z.enum(["walk", "fly", "swim", "climb", "burrow", "teleport"]), feet: z.number().int().min(0) }).optional(),
   targets: z.number().int().min(1).default(1),
   /** Flat bonus/penalty size, e.g. 2 for "+2 AC". */
   magnitude: z.number().int().min(0).optional(),
@@ -455,7 +471,7 @@ export type AbilityComponent = z.infer<typeof AbilityComponent>;
 export const AbilityUpgrade = z.object({
   summary: z.string(),
   rpCost: z.number().int().min(0),
-  kind: z.enum(["die-step", "extra-die", "range", "area", "duration", "targets", "magnitude", "other"]),
+  kind: z.enum(["die-step", "extra-die", "range", "area", "speed", "duration", "targets", "magnitude", "other"]),
   /** Per purchase: die steps, dice, feet, rounds, targets or magnitude points. */
   amount: z.number().int().min(1).default(1),
   componentIndex: z.number().int().min(0).default(0),
@@ -487,6 +503,8 @@ export const Ability = z.object({
   /** The AI's short reasoning for its numbers. */
   reasoning: z.string().default(""),
   status: z.enum(["draft", "pending", "approved", "rejected"]).default("draft"),
+  /** Set when the power evolves: the player may re-describe the ability within the new ceilings. */
+  pendingGrowth: z.boolean().default(false),
 });
 export type Ability = z.infer<typeof Ability>;
 export type AbilityInput = z.input<typeof Ability>;
