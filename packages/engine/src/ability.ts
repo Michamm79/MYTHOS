@@ -377,25 +377,38 @@ export function castProfile(ability: Ability, profiles: CategoryProfile[], ctx: 
     };
   }
 
-  const mult = ar.gear.noGear.scopeMultiplierByStage[stage] ?? 1;
+  const ng = ar.gear.noGear;
+  const mult = ng.scopeMultiplierByStage[stage] ?? 1;
+  const guaranteed = mult < 1 && ng.minimumCut.stages.includes(stage);
+  // Multiply and round to playable units; where rounding would erase the cut, apply the guaranteed minimum.
+  const shrinkFeet = (full: number) => {
+    let r = roundFeet(full * mult, ar.feetStep);
+    if (guaranteed && full >= ng.minimumCut.feetThreshold && full - r < ng.minimumCut.feet)
+      r = Math.max(ar.feetStep, full - ng.minimumCut.feet);
+    return r;
+  };
+  const shrinkRounds = (full: number) => {
+    let r = roundRounds(full * mult);
+    if (guaranteed && full >= ng.minimumCut.roundsThreshold && full - r < ng.minimumCut.rounds)
+      r = Math.max(1, full - ng.minimumCut.rounds);
+    return r;
+  };
+
   let anyScope = false;
   const components = ability.components.map((c, i) => {
     const scoped = mult < 1 && profiles[i]?.gearMode === "scope" && !c.overrideCeilings;
     if (!scoped) return { range: c.range, ...(c.area ? { areaFeet: c.area.feet } : {}), targets: c.targets };
     anyScope = true;
-    const range =
-      c.range.kind === "ranged" || c.range.kind === "reach"
-        ? { ...c.range, feet: roundFeet(c.range.feet * mult, ar.feetStep) }
-        : c.range;
+    const range = ng.shrinkRangeKinds.includes(c.range.kind) && c.range.feet > 0 ? { ...c.range, feet: shrinkFeet(c.range.feet) } : c.range;
     if (range.feet !== c.range.feet) notes.push(`Without gear: range ${c.range.feet} → ${range.feet} ft.`);
-    const areaFeet = c.area ? roundFeet(c.area.feet * mult, ar.feetStep) : undefined;
+    const areaFeet = c.area ? shrinkFeet(c.area.feet) : undefined;
     if (c.area && areaFeet !== c.area.feet) notes.push(`Without gear: area ${c.area.feet} → ${areaFeet} ft.`);
     return { range, ...(areaFeet !== undefined ? { areaFeet } : {}), targets: c.targets };
   });
 
   let duration = ability.duration;
-  if (anyScope && duration.kind === "rounds" && !ar.gear.noGear.exemptDurations.includes("rounds")) {
-    const rounds = roundRounds(duration.rounds * mult);
+  if (anyScope && duration.kind === "rounds" && !ng.exemptDurations.includes("rounds")) {
+    const rounds = shrinkRounds(duration.rounds);
     if (rounds !== duration.rounds) notes.push(`Without gear: duration ${duration.rounds} → ${rounds} rounds.`);
     duration = { kind: "rounds", rounds };
   }

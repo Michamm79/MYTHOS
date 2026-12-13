@@ -71,6 +71,8 @@ export function checkRulesetIntegrity(rs: Ruleset): string[] {
     if (c.minStage && !stageIds.includes(c.minStage)) problems.push(`category "${c.id}" has unknown minStage "${c.minStage}"`);
     if (c.rangeCapByStage) perStage(`category "${c.id}" rangeCapByStage`, c.rangeCapByStage);
   }
+  for (const id of ar.gear.noGear.minimumCut.stages)
+    if (!stageIds.includes(id)) problems.push(`gear.noGear.minimumCut lists unknown stage "${id}"`);
   const categoryIds = new Set(ar.categories.map((c) => c.id));
   for (const id of ar.gear.withGear.allowedCategories ?? [])
     if (!categoryIds.has(id)) problems.push(`gear allowance lists unknown category "${id}"`);

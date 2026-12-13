@@ -1,52 +1,195 @@
 {
   "feetStep": 5,
   "stageCeilings": {
-    "novice": { "dieCap": "d8",  "maxDice": 3, "rangeFeet": 60,  "areaFeet": 10, "durationRounds": 3, "targets": 2, "magnitude": 2,
-                "potency": { "minor": "allowed", "moderate": "allowed", "major": "locked", "abstract": "locked" } },
-    "adept":  { "dieCap": "d8",  "maxDice": 4, "rangeFeet": 90,  "areaFeet": 15, "durationRounds": 4, "targets": 3, "magnitude": 2,
-                "potency": { "minor": "allowed", "moderate": "allowed", "major": "dm-approval", "abstract": "locked" } },
-    "expert": { "dieCap": "d10", "maxDice": 6, "rangeFeet": 135, "areaFeet": 20, "durationRounds": 6, "targets": 4, "magnitude": 3,
-                "potency": { "minor": "allowed", "moderate": "allowed", "major": "allowed", "abstract": "dm-approval" } },
-    "master": { "dieCap": "d12", "maxDice": 8, "rangeFeet": 180, "areaFeet": 30, "durationRounds": 8, "targets": 6, "magnitude": 4,
-                "potency": { "minor": "allowed", "moderate": "allowed", "major": "allowed", "abstract": "allowed" } }
+    "novice": {
+      "dieCap": "d8",
+      "maxDice": 3,
+      "rangeFeet": 60,
+      "areaFeet": 10,
+      "durationRounds": 3,
+      "targets": 2,
+      "magnitude": 2,
+      "potency": {
+        "minor": "allowed",
+        "moderate": "allowed",
+        "major": "locked",
+        "abstract": "locked"
+      }
+    },
+    "adept": {
+      "dieCap": "d8",
+      "maxDice": 4,
+      "rangeFeet": 75,
+      "areaFeet": 10,
+      "durationRounds": 4,
+      "targets": 3,
+      "magnitude": 2,
+      "potency": {
+        "minor": "allowed",
+        "moderate": "allowed",
+        "major": "locked",
+        "abstract": "locked"
+      }
+    },
+    "specialist": {
+      "dieCap": "d8",
+      "maxDice": 5,
+      "rangeFeet": 90,
+      "areaFeet": 15,
+      "durationRounds": 4,
+      "targets": 3,
+      "magnitude": 3,
+      "potency": {
+        "minor": "allowed",
+        "moderate": "allowed",
+        "major": "dm-approval",
+        "abstract": "locked"
+      }
+    },
+    "expert": {
+      "dieCap": "d10",
+      "maxDice": 6,
+      "rangeFeet": 135,
+      "areaFeet": 20,
+      "durationRounds": 6,
+      "targets": 4,
+      "magnitude": 3,
+      "potency": {
+        "minor": "allowed",
+        "moderate": "allowed",
+        "major": "allowed",
+        "abstract": "dm-approval"
+      }
+    },
+    "master": {
+      "dieCap": "d12",
+      "maxDice": 8,
+      "rangeFeet": 180,
+      "areaFeet": 30,
+      "durationRounds": 8,
+      "targets": 6,
+      "magnitude": 4,
+      "potency": {
+        "minor": "allowed",
+        "moderate": "allowed",
+        "major": "allowed",
+        "abstract": "allowed"
+      }
+    }
   },
   "categories": [
-    { "id": "melee-damage", "name": "Melee damage", "description": "Strikes within reach: fists, blades, claws of power.",
+    {
+      "id": "melee-damage",
+      "name": "Melee damage",
+      "description": "Strikes within reach: fists, blades, claws of power.",
       "anchor": "Shocking Grasp (1d8, touch); Inflict Wounds (2d10, touch); Spiritual Weapon (1d8, persistent weapon)",
-      "usesDice": true, "rangeCapByStage": { "novice": 10, "adept": 10, "expert": 15, "master": 20 }, "rpCostModifier": -1 },
-    { "id": "ranged-damage", "name": "Ranged damage", "description": "Single-target attacks at a distance.",
+      "usesDice": true,
+      "rangeCapByStage": {
+        "novice": 10,
+        "adept": 10,
+        "specialist": 10,
+        "expert": 15,
+        "master": 20
+      },
+      "rpCostModifier": -1
+    },
+    {
+      "id": "ranged-damage",
+      "name": "Ranged damage",
+      "description": "Single-target attacks at a distance.",
       "anchor": "Fire Bolt (1d10, 120 ft); Chromatic Orb (3d8, 90 ft); Guiding Bolt (4d6, 120 ft)",
-      "usesDice": true },
-    { "id": "area-damage", "name": "Area damage", "description": "Damage to everything in a shape.",
+      "usesDice": true
+    },
+    {
+      "id": "area-damage",
+      "name": "Area damage",
+      "description": "Damage to everything in a shape.",
       "anchor": "Burning Hands (3d6, 15-ft cone); Thunderwave (2d8, 15-ft cube); Fireball (8d6, 20-ft radius)",
-      "usesDice": true, "diceCountDelta": -1 },
-    { "id": "healing", "name": "Healing", "description": "Restores hit points. Smaller dice when it reaches beyond touch.",
+      "usesDice": true,
+      "diceCountDelta": -1
+    },
+    {
+      "id": "healing",
+      "name": "Healing",
+      "description": "Restores hit points. Smaller dice when it reaches beyond touch.",
       "anchor": "Cure Wounds (2d8, touch); Healing Word (2d4, 60 ft)",
-      "usesDice": true, "diceCountDelta": -1, "rangedDieStepDelta": -2 },
-    { "id": "buff", "name": "Buff", "description": "Helps allies: advantage, bonuses, extra dice. Never weakened by going without gear; gear changes its reach.",
+      "usesDice": true,
+      "diceCountDelta": -1,
+      "rangedDieStepDelta": -2
+    },
+    {
+      "id": "buff",
+      "name": "Buff",
+      "description": "Helps allies: advantage, bonuses, extra dice. Never weakened by going without gear; gear changes its reach.",
       "anchor": "Bless (+1d4, 3 creatures); Heroism; Enhance Ability",
-      "usesDice": true, "maxDice": 1, "targetMode": "buff", "gearMode": "targets" },
-    { "id": "debuff", "name": "Debuff", "description": "Hinders enemies: penalties, disadvantage. Never weakened by going without gear; gear changes its reach.",
+      "usesDice": true,
+      "maxDice": 1,
+      "targetMode": "buff",
+      "gearMode": "targets"
+    },
+    {
+      "id": "debuff",
+      "name": "Debuff",
+      "description": "Hinders enemies: penalties, disadvantage. Never weakened by going without gear; gear changes its reach.",
       "anchor": "Bane (−1d4, 3 creatures); Hex; Ray of Enfeeblement",
-      "usesDice": true, "maxDice": 1, "targetMode": "debuff", "gearMode": "targets" },
-    { "id": "defense", "name": "Defense", "description": "Armor, shields, temporary HP. Treated like a buff for gear.",
+      "usesDice": true,
+      "maxDice": 1,
+      "targetMode": "debuff",
+      "gearMode": "targets"
+    },
+    {
+      "id": "defense",
+      "name": "Defense",
+      "description": "Armor, shields, temporary HP. Treated like a buff for gear.",
       "anchor": "Shield of Faith (+2 AC); Shield (+5 AC, reaction, 1 round); False Life (2d4+4 temp HP)",
-      "usesDice": true, "diceCountDelta": -1, "targetMode": "buff", "gearMode": "targets" },
-    { "id": "detection", "name": "Detection", "description": "Sensing creatures, objects, magic or truth. Reaches twice as far.",
+      "usesDice": true,
+      "diceCountDelta": -1,
+      "targetMode": "buff",
+      "gearMode": "targets"
+    },
+    {
+      "id": "detection",
+      "name": "Detection",
+      "description": "Sensing creatures, objects, magic or truth. Reaches twice as far.",
       "anchor": "Detect Magic (30 ft); Detect Evil and Good (30 ft); Locate Creature (1,000 ft)",
-      "usesDice": false, "rangeMultiplier": 2 },
-    { "id": "control", "name": "Control", "description": "Conditions, forced movement, terrain. Usually allows a save.",
+      "usesDice": false,
+      "rangeMultiplier": 2
+    },
+    {
+      "id": "control",
+      "name": "Control",
+      "description": "Conditions, forced movement, terrain. Usually allows a save.",
       "anchor": "Entangle (20-ft square, restrained); Command (1 creature); Hold Person (paralyzed)",
-      "usesDice": true, "diceCountDelta": -1, "targetMode": "debuff", "gearMode": "targets" },
-    { "id": "summon", "name": "Summon", "description": "Creates or calls an entity that acts for you (one target = one summon).",
+      "usesDice": true,
+      "diceCountDelta": -1,
+      "targetMode": "debuff",
+      "gearMode": "targets"
+    },
+    {
+      "id": "summon",
+      "name": "Summon",
+      "description": "Creates or calls an entity that acts for you (one target = one summon).",
       "anchor": "Find Familiar; Spiritual Weapon; Summon Beast",
-      "usesDice": true, "diceCountDelta": -1 },
-    { "id": "utility", "name": "Utility", "description": "Movement, manipulation, illusion, scouting and everything else practical.",
+      "usesDice": true,
+      "diceCountDelta": -1
+    },
+    {
+      "id": "utility",
+      "name": "Utility",
+      "description": "Movement, manipulation, illusion, scouting and everything else practical.",
       "anchor": "Mage Hand; Minor Illusion; Misty Step",
-      "usesDice": false },
-    { "id": "abstract", "name": "Abstract", "description": "Acts on intangible things: lies, fear, curses, memories. Always reviewed by the DM.",
+      "usesDice": false
+    },
+    {
+      "id": "abstract",
+      "name": "Abstract",
+      "description": "Acts on intangible things: lies, fear, curses, memories. Always reviewed by the DM.",
       "anchor": "Zone of Truth (closest SRD analogue)",
-      "usesDice": true, "diceCountDelta": -1, "minStage": "expert", "alwaysDmReview": true }
+      "usesDice": true,
+      "diceCountDelta": -1,
+      "minStage": "expert",
+      "alwaysDmReview": true
+    }
   ],
   "costs": {
     "base": 1,
@@ -54,25 +197,105 @@
     "dieStepBaseline": "d6",
     "perDieStep": 1,
     "persistent": 1,
-    "actionSurcharge": { "action": 0, "bonus-action": 1, "reaction": 1, "free": 1 },
-    "potencySurcharge": { "minor": 0, "moderate": 0, "major": 1, "abstract": 2 },
+    "actionSurcharge": {
+      "action": 0,
+      "bonus-action": 1,
+      "reaction": 1,
+      "free": 1
+    },
+    "potencySurcharge": {
+      "minor": 0,
+      "moderate": 0,
+      "major": 1,
+      "abstract": 2
+    },
     "upgradeMinimum": 1,
     "minimum": 1
   },
   "gear": {
     "noGear": {
-      "scopeMultiplierByStage": { "novice": 0.75, "adept": 0.9, "expert": 1, "master": 1 },
-      "exemptDurations": ["instant", "concentration", "end-of-battle"],
+      "scopeMultiplierByStage": {
+        "novice": 0.75,
+        "adept": 0.9,
+        "specialist": 0.9,
+        "expert": 1,
+        "master": 1
+      },
+      "minimumCut": {
+        "stages": [
+          "novice"
+        ],
+        "feetThreshold": 15,
+        "feet": 5,
+        "roundsThreshold": 3,
+        "rounds": 1
+      },
+      "shrinkRangeKinds": [
+        "ranged"
+      ],
+      "exemptDurations": [
+        "instant",
+        "concentration",
+        "end-of-battle"
+      ],
       "pushThroughRp": 1
     },
     "withGear": {
-      "rollBonusByStage": { "novice": 2, "adept": 1, "expert": 0, "master": 0 },
+      "rollBonusByStage": {
+        "novice": 2,
+        "adept": 1,
+        "specialist": 1,
+        "expert": 0,
+        "master": 0
+      },
       "allowedCategories": null,
       "maxExtraRpPerCast": 2
     },
     "targetTables": {
-      "buff":   { "novice": { "noGear": 2, "gear": 4 }, "adept": { "noGear": 4, "gear": 6 }, "expert": { "noGear": 6, "gear": 6 }, "master": { "noGear": 6, "gear": 6 } },
-      "debuff": { "novice": { "noGear": 1, "gear": 2 }, "adept": { "noGear": 2, "gear": 4 }, "expert": { "noGear": 4, "gear": 4 }, "master": { "noGear": 6, "gear": 6 } }
+      "buff": {
+        "novice": {
+          "noGear": 2,
+          "gear": 4
+        },
+        "adept": {
+          "noGear": 4,
+          "gear": 6
+        },
+        "specialist": {
+          "noGear": 4,
+          "gear": 6
+        },
+        "expert": {
+          "noGear": 6,
+          "gear": 6
+        },
+        "master": {
+          "noGear": 6,
+          "gear": 6
+        }
+      },
+      "debuff": {
+        "novice": {
+          "noGear": 1,
+          "gear": 2
+        },
+        "adept": {
+          "noGear": 2,
+          "gear": 4
+        },
+        "specialist": {
+          "noGear": 3,
+          "gear": 4
+        },
+        "expert": {
+          "noGear": 4,
+          "gear": 4
+        },
+        "master": {
+          "noGear": 6,
+          "gear": 6
+        }
+      }
     },
     "maxGroupSize": 6
   }

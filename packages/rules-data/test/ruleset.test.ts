@@ -16,8 +16,8 @@ describe("default ruleset", () => {
     expect(rs.affinities.every((a) => a.builtIn)).toBe(true);
   });
 
-  it("has the four mastery stages in order", () => {
-    expect(rs.masteryStages.map((m) => m.name)).toEqual(["Novice", "Adept", "Expert", "Master"]);
+  it("has the five mastery stages in order", () => {
+    expect(rs.masteryStages.map((m) => m.name)).toEqual(["Novice", "Adept", "Specialist", "Expert", "Master"]);
   });
 
   it("restores a third of max RP on a short rest", () => {

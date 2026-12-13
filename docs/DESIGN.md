@@ -43,7 +43,7 @@ All numbers below are defaults stored as data and can be changed without code ch
 ## Level vs. mastery
 
 - **Level** sets body and fuel: HP, RP pool, proficiency bonus, ability increases, feats.
-- **Mastery** (Novice → Adept → Expert → Master) sets ability strength: dice, range, duration, area, targets, potency.
+- **Mastery** (Novice → Adept → Specialist → Expert → Master) sets ability strength: dice, range, duration, area, targets, potency.
   It does not rise with level; the DM promotes it.
 - Mastery is tracked **per power** (a character's magical source); most characters have one power.
 - Balance: stronger abilities cost more RP, and RP comes from level. Ability cards show "uses per full RP pool".
@@ -51,36 +51,41 @@ All numbers below are defaults stored as data and can be changed without code ch
 
 ## Academy gear
 
-- **Without gear:** the die size never changes. Damage/healing abilities lose scope:
-  Novice ≈ −25% range, area and duration; Adept ≈ −10%; Expert and Master: none.
-  Rounded to the nearest 5 ft / round (half up), minimum 5 ft / 1 round. "Until end of battle" and concentration are exempt.
-  Spending +1 RP casts at full strength.
-- **With gear:** +2 to rolls at Novice, +1 at Adept, 0 at Expert+ (gear is outgrown), within the gear's allowances.
+- **Without gear:** the die size never changes. Non-buff abilities lose scope:
+  Novice ×0.75 range, area and duration; Adept and Specialist ×0.9; Expert and Master: none (gear is outgrown).
+  Results round to the nearest 5 ft / round (half up), minimum 5 ft / 1 round, so small sizes (5–10 ft, 1–2 rounds) don't shrink.
+  Novice also has a guaranteed cut: sizes of 15 ft+ lose at least 5 ft and durations of 3+ rounds lose at least 1,
+  in case rounding would otherwise erase the cut. Melee reach and touch never shrink.
+  "Until end of battle" and concentration are exempt. Spending +1 RP casts at full strength.
+- **With gear:** +2 to the ability's attack roll or save DC at Novice, +1 at Adept and Specialist, 0 from Expert,
+  within the gear's allowances (default: all categories, at most 2 extra RP per cast).
 - **Buffs and debuffs** are never weakened; gear changes how many they reach. Hard cap 6 (three Competition teams of two).
 
   | | Buff targets, no gear | Buff targets, gear | Debuff targets, no gear | Debuff targets, gear |
   |---|---|---|---|---|
   | Novice | 2 (self + partner) | 4 | 1 | 2 |
   | Adept | 4 | 6 | 2 | 4 |
+  | Specialist | 4 | 6 | 3 | 4 |
   | Expert | 6 | 6 | 4 | 4 |
   | Master | 6 | 6 | 6 | 6 |
 
 ## Powers with special modules
 
 - A power has a name, affinity, mastery stage and optional modules. Most powers have none.
-- **Evolution track** (e.g. Tejas Urre): evolutions gate Adept → Expert and Expert → Master, raise ceilings and apply HP-surge formulas. The DM records evolutions.
+- **Evolution track** (e.g. Tejas Urre): evolutions gate Specialist → Expert and Expert → Master, raise ceilings and apply HP-surge formulas. The DM records evolutions.
 - **Traits** (e.g. life-force drain): plug-in rule modules. At the 5% edge the software only shows "DM's call".
 - **Narrative cues** (e.g. tattoo tiers and colors per stage).
 
 ## Ability limits (M2 draft numbers, editable)
 
-General ceilings by stage. Expert and Master follow the evolution rule from Adept
+General ceilings by stage. Expert and Master follow the evolution rule from Specialist
 (die +1 / +2, range ×1.5 / ×2, duration max(+1, ×1.5) / ×2), so evolved and promoted powers line up.
 
 | Stage | Die cap | Max dice | Range | Area | Timed duration | Targets | Bonus size | Potency |
 |---|---|---|---|---|---|---|---|---|
 | Novice | d8 | 3 | 60 ft | 10 ft | 3 rds | 2 | +2 | minor, moderate |
-| Adept | d8 | 4 | 90 ft | 15 ft | 4 rds | 3 | +2 | + major (DM approval) |
+| Adept | d8 | 4 | 75 ft | 10 ft | 4 rds | 3 | +2 | minor, moderate |
+| Specialist | d8 | 5 | 90 ft | 15 ft | 4 rds | 3 | +3 | + major (DM approval) |
 | Expert | d10 | 6 | 135 ft | 20 ft | 6 rds | 4 | +3 | major; abstract (DM approval) |
 | Master | d12 | 8 | 180 ft | 30 ft | 8 rds | 6 | +4 | all |
 

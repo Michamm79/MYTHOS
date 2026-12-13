@@ -208,6 +208,19 @@ export const GearRules = z.object({
   noGear: z.object({
     /** Range, area and duration multiplier by stage id for "scope" categories. */
     scopeMultiplierByStage: z.record(z.string(), z.number().positive().max(1)),
+    /**
+     * At these stages a cut that rounding would erase is replaced by a guaranteed small one:
+     * sizes of at least `feetThreshold` lose at least `feet`; durations of at least `roundsThreshold` lose at least `rounds`.
+     */
+    minimumCut: z.object({
+      stages: z.array(Id),
+      feetThreshold: z.number().int().min(0),
+      feet: z.number().int().min(0),
+      roundsThreshold: z.number().int().min(1),
+      rounds: z.number().int().min(0),
+    }),
+    /** Range kinds that shrink without gear; reach and touch (your own arm or weapon) do not by default. */
+    shrinkRangeKinds: z.array(z.enum(["self", "touch", "reach", "ranged"])),
     /** Durations that are never shortened. */
     exemptDurations: z.array(z.enum(["instant", "rounds", "concentration", "end-of-battle"])),
     /** Extra RP to cast at full strength. */

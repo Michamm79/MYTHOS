@@ -78,13 +78,15 @@ describe("buffs and debuffs: gear changes reach, never strength", () => {
     expect(r.adjustments[0]!.reason).toBe("Buffs at Novice reach 2 without Academy gear.");
   });
   it.each([
-    ["novice", false, 2], ["novice", true, 4], ["adept", false, 4], ["adept", true, 6], ["expert", false, 6], ["master", true, 6],
+    ["novice", false, 2], ["novice", true, 4], ["adept", false, 4], ["adept", true, 6], ["specialist", false, 4], ["specialist", true, 6],
+    ["expert", false, 6], ["master", true, 6],
   ] as const)("buff reach at %s (gear: %s) is %i", (stage, gear, n) => {
     const r = check(teamBuffLike({ components: [{ category: "buff", summary: "", range: { kind: "ranged", feet: 30 }, targets: 6 }] }), { stage, gear });
     expect(r.ability.components[0]!.targets).toBe(n);
   });
   it.each([
-    ["novice", false, 1], ["novice", true, 2], ["adept", false, 2], ["adept", true, 4], ["expert", false, 4], ["master", false, 6],
+    ["novice", false, 1], ["novice", true, 2], ["adept", false, 2], ["adept", true, 4], ["specialist", false, 3], ["specialist", true, 4],
+    ["expert", false, 4], ["master", false, 6],
   ] as const)("debuff reach at %s (gear: %s) is %i", (stage, gear, n) => {
     const debuff = makeAbility({ components: [{ category: "debuff", summary: "−2 to attacks.", range: { kind: "ranged", feet: 30 }, targets: 6, magnitude: 2, delivery: "save", saveAbility: "wis" }] });
     expect(check(debuff, { stage, gear }).ability.components[0]!.targets).toBe(n);
@@ -92,9 +94,10 @@ describe("buffs and debuffs: gear changes reach, never strength", () => {
   it("the buff's range and duration are untouched without gear", () => {
     expect(check(teamBuffLike()).cast).toMatchObject({ components: [{ range: { feet: 30 } }], duration: { rounds: 2 }, pushThroughRp: null });
   });
-  it("gear adds +2 at Novice, +1 at Adept, nothing at Expert", () => {
+  it("gear adds +2 at Novice, +1 at Adept and Specialist, nothing from Expert on", () => {
     expect(check(teamBuffLike(), { gear: true }).cast.rollBonus).toBe(2);
     expect(check(teamBuffLike(), { gear: true, stage: "adept" }).cast.rollBonus).toBe(1);
+    expect(check(teamBuffLike(), { gear: true, stage: "specialist" }).cast.rollBonus).toBe(1);
     expect(check(teamBuffLike(), { gear: true, stage: "expert" }).cast.rollBonus).toBe(0);
   });
   it("buffs allow a single bonus die (Bless-style +1d4)", () => {
@@ -157,9 +160,10 @@ describe("damage and healing ceilings", () => {
 describe("potency and categories", () => {
   const ofPotency = (potency: "major" | "abstract", category = "control") =>
     makeAbility({ components: [{ category, summary: "", range: { kind: "ranged", feet: 30 }, potency, delivery: "save", saveAbility: "wis" }], actions: [{ type: "action", rpCost: 5 }] });
-  it("major effects are locked at Novice, need DM approval at Adept, open at Expert", () => {
+  it("major effects are locked through Adept, need DM approval at Specialist, open at Expert", () => {
     expect(codes(check(ofPotency("major")))).toContain("potency.locked");
-    expect(codes(check(ofPotency("major"), { stage: "adept" }))).toEqual(["potency.dmApproval"]);
+    expect(codes(check(ofPotency("major"), { stage: "adept" }))).toContain("potency.locked");
+    expect(codes(check(ofPotency("major"), { stage: "specialist" }))).toEqual(["potency.dmApproval"]);
     expect(codes(check(ofPotency("major"), { stage: "expert" }))).toEqual([]);
   });
   it("major potency costs 1 more RP", () => {
@@ -185,7 +189,7 @@ describe("potency and categories", () => {
 
 describe("evolutions raise the ceilings", () => {
   it("after Evolution 1, a power can roll d10s out to 135 ft", () => {
-    const power = makePower({ masteryStage: "adept", evolutionTrack: twoEvolutionTrack });
+    const power = makePower({ masteryStage: "specialist", evolutionTrack: twoEvolutionTrack });
     const evolved = applyEvolution(power, rs);
     if (!evolved.ok) throw new Error(evolved.message);
     const bolt = makeAbility({ components: [{ category: "ranged-damage", summary: "", dice: { count: 1, die: "d10" }, range: { kind: "ranged", feet: 135 } }], actions: [{ type: "action", rpCost: 3 }] });
@@ -193,7 +197,7 @@ describe("evolutions raise the ceilings", () => {
     const after = checkAbility(bolt, { character: makeCharacter(), power: evolved.power, rules: rs });
     expect(before.ability.components[0]).toMatchObject({ dice: { die: "d8" }, range: { feet: 90 } });
     expect(after.adjustments).toEqual([]);
-    expect(after.ceilingSource).toBe("Evolution 1 (from Adept ceilings)");
+    expect(after.ceilingSource).toBe("Evolution 1 (from Specialist ceilings)");
   });
 });
 
@@ -237,5 +241,40 @@ describe("characters with powers, abilities and mutations", () => {
   it("flags abilities of unknown powers and duplicate ids", () => {
     const c = makeCharacter({ powers: [makePower()], abilities: [soulBladeLike({ powerId: "nope" }), soulBladeLike({ powerId: "nope" })] });
     expect(validateCharacter(c, rs).map((i) => i.code)).toEqual(expect.arrayContaining(["ability.power.unknown", "ability.duplicate"]));
+  });
+});
+
+describe("without gear: rounding to playable units", () => {
+  const ranged = (feet: number, rounds?: number, areaFeet?: number) =>
+    makeAbility({
+      components: [{ category: "ranged-damage", summary: "", dice: { count: 1, die: "d6" }, range: { kind: "ranged", feet },
+        ...(areaFeet ? { area: { shape: "radius" as const, feet: areaFeet } } : {}) }],
+      duration: rounds ? { kind: "rounds", rounds } : { kind: "instant" },
+    });
+  it.each([[5, 5], [10, 10], [15, 10], [20, 15], [25, 20], [30, 25], [60, 45]])(
+    "Novice range %i ft → %i ft (×0.75, small sizes untouched)", (full, cut) => {
+      expect(check(ranged(full)).cast.components[0]!.range.feet).toBe(cut);
+    });
+  it.each([[1, 1], [2, 2], [3, 2]])("Novice duration %i → %i rounds", (full, cut) => {
+    expect(check(ranged(30, full)).cast.duration).toEqual({ kind: "rounds", rounds: full === 3 ? cut : full });
+  });
+  it("Novice areas shrink too, but a 10-ft area stays 10 ft", () => {
+    expect(check(ranged(30, undefined, 10)).cast.components[0]!.areaFeet).toBe(10);
+  });
+  it("melee reach never shrinks", () => {
+    const sweep = makeAbility({ components: [{ category: "melee-damage", summary: "", dice: { count: 1, die: "d8" }, range: { kind: "reach", feet: 15 } }], actions: [{ type: "action", rpCost: 2 }] });
+    expect(checkAbility(sweep, { character: makeCharacter(), power: makePower({ masteryStage: "expert" }), rules: rs }).cast.components[0]!.range.feet).toBe(15);
+  });
+  it("the guaranteed cut applies where rounding would erase it (gentler multiplier set by the DM)", () => {
+    const gentle = structuredClone(rs);
+    gentle.abilityRules.gear.noGear.scopeMultiplierByStage.novice = 0.9;
+    const r = checkAbility(ranged(30, 3), { character: makeCharacter(), power: makePower(), rules: gentle });
+    // 30 × 0.9 = 27 → 25 already; 3 × 0.9 = 2.7 → 3 would be no cut, so the guaranteed cut makes it 2.
+    expect(r.cast).toMatchObject({ components: [{ range: { feet: 25 } }], duration: { rounds: 2 } });
+    const r2 = checkAbility(ranged(15), { character: makeCharacter(), power: makePower(), rules: gentle });
+    expect(r2.cast.components[0]!.range.feet).toBe(10); // 13.5 → 15 would be no cut; guaranteed −5
+  });
+  it("Adept has no guaranteed cut: 15 ft stays 15 ft", () => {
+    expect(check(ranged(15), { stage: "adept" }).cast.components[0]!.range.feet).toBe(15);
   });
 });

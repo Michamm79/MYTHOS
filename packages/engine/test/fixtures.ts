@@ -28,9 +28,9 @@ export function makePower(overrides: Partial<PowerInput> = {}): Power {
 /** An evolution track shaped like the Tejas Urre reference: two story-triggered evolutions gating Expert and Master. */
 export const twoEvolutionTrack: PowerInput["evolutionTrack"] = [
   { name: "Evolution 1", gatesStage: "expert",
-    ceilings: { from: "adept", dieSteps: 1, rangeMultiplier: 1.5, duration: { addRounds: 1, multiplier: 1.5, pick: "larger" } } },
+    ceilings: { from: "specialist", dieSteps: 1, rangeMultiplier: 1.5, duration: { addRounds: 1, multiplier: 1.5, pick: "larger" } } },
   { name: "Evolution 2", gatesStage: "master",
-    ceilings: { from: "adept", dieSteps: 2, rangeMultiplier: 2, duration: { multiplier: 2 } } },
+    ceilings: { from: "specialist", dieSteps: 2, rangeMultiplier: 2, duration: { multiplier: 2 } } },
 ];
 
 export function makeAbility(overrides: Partial<AbilityInput> = {}): Ability {
