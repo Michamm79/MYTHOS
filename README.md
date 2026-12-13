@@ -13,8 +13,8 @@ The rules themselves (affinities, mastery ceilings, gear schedules, species, fea
 | M0 | Repo setup, docs, test runner, data formats | ✅ |
 | M1 | Character rules: scores, proficiency, HP, RP, feats, validation, level-up preview | ✅ |
 | M2 | Ability limits: mastery ceilings, category profiles, gear, evolutions, minimum RP cost | ✅ |
-| M3 | Resources and power traits (rests, elixirs, life-force drain) | next |
-| M4 | AI interpreter (Claude + offline mock) | |
+| M3 | Live sheet: HP/RP, rests, hit dice, elixirs, casting, power traits (life-force drain), evolution HP surge | ✅ |
+| M4 | AI interpreter (Claude + offline mock) | next |
 | M5 | Server and database (campaigns, roles, DM review) | |
 | M6 | Character screens | |
 | M7 | Ability screens and DM rules editor | |

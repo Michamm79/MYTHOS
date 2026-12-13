@@ -7,6 +7,7 @@ import hitDice from "../data/hit-dice.json" with { type: "json" };
 import affinities from "../data/affinities.json" with { type: "json" };
 import masteryStages from "../data/mastery-stages.json" with { type: "json" };
 import abilityRules from "../data/ability-rules.json" with { type: "json" };
+import items from "../data/items.json" with { type: "json" };
 import { Ruleset, type Grants } from "./schemas.js";
 
 export * from "./schemas.js";
@@ -41,6 +42,9 @@ export function checkRulesetIntegrity(rs: Ruleset): string[] {
   dupes("affinity", rs.affinities.map((a) => a.id));
   dupes("mastery stage", rs.masteryStages.map((m) => m.id));
   dupes("hit die", rs.hitDice.map((h) => h.die));
+  dupes("item", rs.items.map((i) => i.id));
+  for (const i of rs.items)
+    if (!i.restoresHp && !i.restoresRp) problems.push(`item "${i.id}" restores nothing`);
 
   const checkGrants = (owner: string, g: Grants) => {
     for (const s of g.skills) if (!skillIds.has(s)) problems.push(`${owner} grants unknown skill "${s}"`);
@@ -98,5 +102,6 @@ export function defaultRuleset(): Ruleset {
     affinities,
     masteryStages,
     abilityRules,
+    items,
   });
 }

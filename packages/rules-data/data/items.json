@@ -1,0 +1,16 @@
+[
+  { "id": "potion-of-healing", "name": "Potion of Healing", "source": "srd-5.2", "kind": "potion",
+    "description": "Regain 2d4 + 2 HP.", "restoresHp": { "count": 2, "die": "d4", "bonus": 2 } },
+  { "id": "potion-of-greater-healing", "name": "Potion of Greater Healing", "source": "srd-5.2", "kind": "potion",
+    "description": "Regain 4d4 + 4 HP.", "restoresHp": { "count": 4, "die": "d4", "bonus": 4 } },
+  { "id": "potion-of-superior-healing", "name": "Potion of Superior Healing", "source": "srd-5.2", "kind": "potion",
+    "description": "Regain 8d4 + 8 HP.", "restoresHp": { "count": 8, "die": "d4", "bonus": 8 } },
+  { "id": "potion-of-supreme-healing", "name": "Potion of Supreme Healing", "source": "srd-5.2", "kind": "potion",
+    "description": "Regain 10d4 + 20 HP.", "restoresHp": { "count": 10, "die": "d4", "bonus": 20 } },
+  { "id": "minor-resonance-elixir", "name": "Minor Resonance Elixir", "source": "enchala", "kind": "elixir",
+    "description": "Academy-brewed. Restores 1d4 RP.", "restoresRp": { "dice": { "count": 1, "die": "d4" } } },
+  { "id": "resonance-elixir", "name": "Resonance Elixir", "source": "enchala", "kind": "elixir",
+    "description": "Restores 1d4 + 2 RP.", "restoresRp": { "dice": { "count": 1, "die": "d4", "bonus": 2 } } },
+  { "id": "greater-resonance-elixir", "name": "Greater Resonance Elixir", "source": "enchala", "kind": "elixir",
+    "description": "Restores half of your max RP (rounded up).", "restoresRp": { "fractionOfMax": 0.5 } }
+]

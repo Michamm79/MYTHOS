@@ -253,6 +253,31 @@ export const AbilityRules = z.object({
 });
 export type AbilityRules = z.infer<typeof AbilityRules>;
 
+/** e.g. 2d4 + 2 */
+export const DiceExpr = z.object({
+  count: z.number().int().min(0),
+  die: Die,
+  bonus: z.number().int().default(0),
+});
+export type DiceExpr = z.infer<typeof DiceExpr>;
+
+export const ItemDef = z.object({
+  id: Id,
+  name: z.string(),
+  source: ContentSource,
+  kind: z.enum(["elixir", "potion"]),
+  description: z.string().default(""),
+  restoresHp: DiceExpr.optional(),
+  restoresRp: z
+    .object({
+      dice: DiceExpr.optional(),
+      /** Fraction of max RP, rounded up. */
+      fractionOfMax: z.number().min(0).max(1).optional(),
+    })
+    .optional(),
+});
+export type ItemDef = z.infer<typeof ItemDef>;
+
 export const CreationRules = z.object({
   standardArray: z.array(z.number().int()).length(6),
   pointBuy: z.object({
@@ -305,6 +330,13 @@ export const Ruleset = z.object({
   affinities: z.array(AffinityDef),
   masteryStages: z.array(MasteryStageDef).min(1),
   abilityRules: AbilityRules,
+  items: z.array(ItemDef).default([]),
+  rest: z.object({
+    /** Hit dice regained on a long rest: "all" (SRD 5.2) or "half". */
+    longRestHitDice: z.enum(["all", "half"]),
+    /** Minimum HP regained per hit die spent. */
+    hitDieMinimumHeal: z.number().int().min(0),
+  }),
 });
 export type Ruleset = z.infer<typeof Ruleset>;
 
@@ -331,8 +363,23 @@ export const EvolutionCeilings = z.object({
 });
 export type EvolutionCeilings = z.infer<typeof EvolutionCeilings>;
 
+/**
+ * HP surge when an evolution happens; the result becomes the new max HP baseline.
+ * - no max HP lost: current max × multiplier
+ * - significant loss (≥ significantLossFraction below the normal max): normal max (or a reroll) × multiplier
+ * - smaller loss: current max × multiplier
+ * - last stand (evolving at the edge): (normal max + one more level of HP) × multiplier
+ */
+export const HpSurge = z.object({
+  multiplier: z.number().positive().default(1.5),
+  significantLossFraction: z.number().min(0).max(1).default(0.25),
+  lastStandExtraLevels: z.number().int().min(0).default(1),
+});
+export type HpSurge = z.infer<typeof HpSurge>;
+
 export const EvolutionStep = z.object({
   name: z.string(),
+  hpSurge: HpSurge.optional(),
   /** The mastery stage this evolution unlocks; the power cannot reach it without the evolution. */
   gatesStage: Id,
   /** Custom ceilings for the unlocked stage. Omit to use the general stage table. */
@@ -348,6 +395,13 @@ export const NarrativeCue = z.object({
   text: z.string(),
 });
 
+/** A rule module attached to a power; `config` is checked by the module itself. */
+export const TraitAttachment = z.object({
+  type: Id,
+  config: z.record(z.string(), z.unknown()).default({}),
+});
+export type TraitAttachment = z.infer<typeof TraitAttachment>;
+
 /** A character's magical source. Most powers have no modules; special ones carry an evolution track, traits, cues. */
 export const Power = z.object({
   id: Id,
@@ -359,6 +413,8 @@ export const Power = z.object({
   /** How many evolutions the DM has recorded. */
   evolutionsApplied: z.number().int().min(0).default(0),
   narrativeCues: z.array(NarrativeCue).default([]),
+  /** Optional rule modules (e.g. "life-force-drain"), each with its own settings. */
+  traits: z.array(TraitAttachment).default([]),
 });
 export type Power = z.infer<typeof Power>;
 export type PowerInput = z.input<typeof Power>;
@@ -529,3 +585,26 @@ export const Character = z.object({
 });
 export type Character = z.infer<typeof Character>;
 export type CharacterInput = z.input<typeof Character>;
+
+// ---------------------------------------------------------------------------
+// Live state (the character sheet during play)
+// ---------------------------------------------------------------------------
+
+export const CharacterState = z.object({
+  currentHp: z.number().int(),
+  tempHp: z.number().int().min(0).default(0),
+  currentRp: z.number().int().min(0),
+  hitDiceSpent: z.number().int().min(0).default(0),
+  /** Max HP lost since the last long rest (e.g. through a life-force drain). */
+  maxHpLostSinceRest: z.number().int().min(0).default(0),
+  /** Max HP that did not come back; stays until an evolution resets it. */
+  permanentMaxHpLoss: z.number().int().min(0).default(0),
+  /** Ability ids currently active (sustained or until-end-of-battle). */
+  activeAbilities: z.array(Id).default([]),
+  /** Item id → count. */
+  inventory: z.record(z.string(), z.number().int().min(0)).default({}),
+  /** Per-trait bookkeeping, keyed by trait type. */
+  traitState: z.record(z.string(), z.record(z.string(), z.unknown())).default({}),
+});
+export type CharacterState = z.infer<typeof CharacterState>;
+export type CharacterStateInput = z.input<typeof CharacterState>;

@@ -95,3 +95,35 @@ Effect types without a profile use the general limits and are flagged for the DM
 **Minimum RP cost:** 1 + 1 per extra die + 1 per die step above d6 + 1 if persistent + 1 for bonus action/reaction/free
 + 1 for major (2 for abstract) − 1 for melee. The AI may price higher; the engine only raises costs that are too low.
 Persistent abilities roll a single die.
+
+## Live sheet (M3)
+
+- **State:** current HP, temp HP, current RP, hit dice spent, max HP lost since the last long rest, permanent attrition,
+  active abilities, inventory, per-trait bookkeeping. Every action returns the new state plus plain-language events.
+- **Damage / healing:** temp HP absorb first and don't stack; 0 HP notes that death saves apply (not tracked).
+- **Short rest:** RP +⅓ of max (rounded up, never above max); spend hit dice: roll + Con each, at least 1 HP per die.
+- **Long rest:** power traits run first (e.g. partial max-HP recovery), then HP, RP and all hit dice refill (SRD 5.2);
+  active abilities and temp HP end.
+- **Items:** SRD potions of healing; draft MYTHOS elixirs: Minor (1d4 RP), standard (1d4 + 2 RP), Greater (½ max RP, rounded up).
+- **Casting:** cost = action option (or refresh) + upgrades + push-through + "roll normally"; abilities that can't be
+  active together are refused until one ends. Short RP fails unless a power trait covers it.
+
+## Power traits
+
+Plug-in rule modules attached to a power with their own settings (`packages/engine/src/traits/`).
+A module can pay missing RP, add a "roll normally" cost, show a status, and act on long rests.
+
+**Life-force drain** (defaults, all configurable per power):
+- Stage 2 (RP empty): each missing RP costs HP = the hit die's average (d8 → 5); rolls at disadvantage after paying
+  with life force, until RP is regained. +1 RP-equivalent to roll normally.
+- Stage 3 (≤ 10% of current max HP): each missing RP lowers max HP by the same amount.
+- The edge (≤ 5%): shown as "DM's call". The software never decides between evolution and death saves.
+- Long rest recovery of max HP lost: up to 25% lost → ½ back; up to 50% → ⅖; more → ⅓ (rounded down).
+  The rest becomes permanent attrition until an evolution.
+
+## Evolution HP surge (to be revisited in the evolution discussion)
+
+Configured per evolution step. The new max becomes the baseline and clears attrition; current HP rises by the gain.
+- No loss: current max × 1.5. Smaller loss: current max × 1.5.
+- Significant loss (≥ 25% below normal): normal max (or a reroll) × 1.5.
+- Last stand (evolving while a trait is at the edge): (normal max + one level of HP) × 1.5.

@@ -4,6 +4,7 @@
 import type { Character, EvolutionStep, Power, Ruleset, StageCeiling } from "@mythos/rules-data";
 import { IssueList, type Issue } from "./issues.js";
 import { rulesIndex, shiftDie } from "./lookup.js";
+import { getTrait } from "./traits/registry.js";
 
 /** Rounds feet to the nearest step (half up), never below one step. */
 export const roundFeet = (feet: number, step: number): number => Math.max(step, Math.floor(feet / step + 0.5) * step);
@@ -92,6 +93,17 @@ export function validatePower(power: Power, character: Character, rules: Ruleset
         `${stageName(power.masteryStage, rules)} requires "${missing.name}", which the DM hasn't recorded.`);
     }
   }
+  power.traits.forEach((t, i) => {
+    const module = getTrait(t.type);
+    if (!module) {
+      issues.error("trait.unknown", `${path}.traits[${i}]`, `Unknown power trait "${t.type}".`);
+      return;
+    }
+    const parsed = module.config.safeParse(t.config);
+    if (!parsed.success)
+      issues.error("trait.config", `${path}.traits[${i}]`,
+        `${module.name} settings are invalid: ${parsed.error.issues.map((x) => `${x.path.join(".") || "config"}: ${x.message}`).join("; ")}.`);
+  });
   for (const cue of power.narrativeCues)
     if (cue.stage !== "any" && !idx.stages.has(cue.stage))
       issues.warn("cue.stage.unknown", `${path}.narrativeCues`, `Cue "${cue.label}" refers to unknown stage "${cue.stage}".`);
