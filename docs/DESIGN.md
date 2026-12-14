@@ -181,3 +181,21 @@ Configured per evolution step on his power.
 - **Saving safely:** if two people edit the same character, the second save is refused instead of silently
   overwriting, and **the refused changes are kept as a draft** for the person who made them (the last 20 per person
   per character). They can compare it with the latest version and re-apply it, then clear it.
+
+## Character screens (M6)
+
+- **Phone first:** one column and large tap targets, with a dark theme. The rules engine runs in the browser,
+  so numbers update as choices are made; the server checks everything again on save.
+- **New character:** 8 steps (name, species, background, ability scores, body/hit die, proficiencies, magic,
+  review). A step waits until its own choices are valid, and problems are shown on the step that fixes them.
+  The magic step can add a first power (it starts at Novice).
+- **Character page tabs:**
+  - **Live:** HP/RP bars, damage/heal/temp HP, abilities, rests, potions and elixirs.
+  - **Sheet:** stats, saves, skills, resonance and feats.
+  - **Magic:** powers, evolutions and abilities (read-only until M7).
+  - **Edit:** details, gear, affinities and powers, plus level up. Level up means taking the average HP or entering
+    the table roll, and picking a feat when a slot opens. The DM also gets HP/RP adjustments here.
+  - **History**
+  - The DM additionally sees item giving and the live-sheet reset.
+- **Drafts on screen:** a refused save shows a "Saved draft" banner with **Re-apply mine**, **Download** (as a
+  file) and **Discard**.

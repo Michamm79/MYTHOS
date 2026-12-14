@@ -16,8 +16,8 @@ The rules themselves (affinities, mastery ceilings, gear schedules, species, fea
 | M3 | Live sheet: HP/RP, rests, hit dice, elixirs, casting, power traits (life-force drain), evolution HP surge | ✅ |
 | M4 | AI interpreter (Claude + offline mock) | ✅ |
 | M5 | Server and database (campaigns, roles, DM review) | ✅ |
-| M6 | Character screens | next |
-| M7 | Ability screens and DM rules editor | |
+| M6 | Character screens | ✅ |
+| M7 | Ability screens and DM rules editor | next |
 | M8 | Finishing: running it locally, user guide | |
 
 ## Layout
@@ -41,6 +41,7 @@ pnpm install
 pnpm test        # run all tests
 pnpm typecheck   # type-check every package
 pnpm server                                                     # start the API on http://127.0.0.1:3000
+pnpm web                                                        # in a second terminal: the app on http://127.0.0.1:5173
 pnpm interpret "Wings of fire let me fly."                      # try the interpreter offline (free)
 pnpm interpret --stage specialist --gear "A bolt of fire."      # other stage, with Academy gear
 pnpm interpret --live "A bolt of fire."                         # real Claude call (billed)

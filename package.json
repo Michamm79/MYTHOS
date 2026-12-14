@@ -9,7 +9,9 @@
     "test:watch": "vitest",
     "typecheck": "tsc -b",
     "interpret": "tsx packages/interpreter/scripts/try.ts",
-    "server": "tsx apps/server/src/main.ts"
+    "server": "tsx apps/server/src/main.ts",
+    "web": "pnpm --filter @mythos/web dev",
+    "build:web": "pnpm --filter @mythos/web build"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
