@@ -56,6 +56,17 @@ const MIGRATIONS: string[] = [
      at TEXT NOT NULL
    );
    CREATE INDEX history_by_character ON history(character_id, id);`,
+  // Changes that couldn't be saved because someone else saved first, kept so nothing is lost.
+  `CREATE TABLE conflict_drafts (
+     id TEXT PRIMARY KEY,
+     character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     kind TEXT NOT NULL CHECK (kind IN ('character', 'ability')),
+     payload_json TEXT NOT NULL,
+     base_version INTEGER NOT NULL,
+     created_at TEXT NOT NULL
+   );
+   CREATE INDEX conflict_drafts_by_character ON conflict_drafts(character_id, user_id);`,
 ];
 
 export type Db = DatabaseSync;

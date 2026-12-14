@@ -119,7 +119,33 @@ describe("characters", () => {
     expect((await player.put(`/api/characters/${v.id}`, { character: { ...v.character, notes: "first" }, version: 1 })).body.version).toBe(2);
     const stale = await dm.put(`/api/characters/${v.id}`, { character: { ...v.character, notes: "second" }, version: 1 });
     expect(stale.status).toBe(409);
-    expect(stale.body.error.code).toBe("conflict");
+    expect(stale.body.error).toMatchObject({ code: "conflict", details: { currentVersion: 2 } });
+    expect(stale.body.error.message).toMatch(/kept as a draft/);
+  });
+  it("the refused changes are kept as a draft for the person who made them", async () => {
+    const v = await createCharacter();
+    await dm.put(`/api/characters/${v.id}`, { character: { ...v.character, notes: "DM's quick fix" }, version: 1 });
+    const long = { ...v.character, notes: "Three pages of backstory…" };
+    const refused = await player.put(`/api/characters/${v.id}`, { character: long, version: 1 });
+    const draftId = refused.body.error.details.draftId;
+
+    const drafts = (await player.get(`/api/characters/${v.id}/drafts`)).body.drafts;
+    expect(drafts).toMatchObject([{ id: draftId, kind: "character", baseVersion: 1, payload: { notes: "Three pages of backstory…" } }]);
+    expect((await dm.get(`/api/characters/${v.id}/drafts`)).body.drafts).toEqual([]);
+
+    // Re-applying it on top of the latest version works; then the draft can be cleared.
+    const current = (await player.get(`/api/characters/${v.id}`)).body;
+    expect((await player.put(`/api/characters/${v.id}`, { character: drafts[0].payload, version: current.version })).status).toBe(200);
+    expect((await player.del(`/api/characters/${v.id}/drafts/${draftId}`)).status).toBe(200);
+    expect((await player.get(`/api/characters/${v.id}/drafts`)).body.drafts).toEqual([]);
+  });
+  it("a refused ability save is kept as a draft too", async () => {
+    const v = await createCharacter();
+    const proposed = await player.post(`/api/characters/${v.id}/abilities/propose`, { powerId: "flame", description: "A bolt of fire." });
+    await dm.put(`/api/characters/${v.id}`, { character: { ...v.character, notes: "x" }, version: 1 });
+    const refused = await player.put(`/api/characters/${v.id}/abilities/${proposed.body.ability.id}`, { ability: proposed.body.ability, version: 1 });
+    expect(refused.status).toBe(409);
+    expect((await player.get(`/api/characters/${v.id}/drafts`)).body.drafts).toMatchObject([{ kind: "ability", payload: { id: proposed.body.ability.id } }]);
   });
   it("invalid characters are rejected with a readable message", async () => {
     const r = await player.post(`/api/campaigns/${campaignId}/characters`, { character: { ...characterBody, level: 40 } });

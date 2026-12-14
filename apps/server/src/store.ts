@@ -183,3 +183,46 @@ export function characterHistory(db: Db, characterId: string, limit = 100): Hist
 }
 
 export const newUserId = () => randomUUID();
+
+// ---- Conflict drafts --------------------------------------------------------------------------------
+
+export interface ConflictDraft {
+  id: string;
+  characterId: string;
+  userId: string;
+  kind: "character" | "ability";
+  /** What the person tried to save: a whole character, or one ability. */
+  payload: unknown;
+  /** The version they were editing, before the other save. */
+  baseVersion: number;
+  createdAt: string;
+}
+
+/** Keeps the most recent drafts per person and character. */
+const DRAFTS_KEPT = 20;
+
+export function saveConflictDraft(db: Db, d: Omit<ConflictDraft, "id" | "createdAt">, now: Date): ConflictDraft {
+  const draft: ConflictDraft = { ...d, id: newId("draft"), createdAt: now.toISOString() };
+  db.prepare("INSERT INTO conflict_drafts (id, character_id, user_id, kind, payload_json, base_version, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .run(draft.id, d.characterId, d.userId, d.kind, JSON.stringify(d.payload), d.baseVersion, draft.createdAt);
+  db.prepare(
+    `DELETE FROM conflict_drafts WHERE character_id = ? AND user_id = ? AND id NOT IN
+       (SELECT id FROM conflict_drafts WHERE character_id = ? AND user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?)`,
+  ).run(d.characterId, d.userId, d.characterId, d.userId, DRAFTS_KEPT);
+  return draft;
+}
+
+type DraftRow = { id: string; character_id: string; user_id: string; kind: "character" | "ability"; payload_json: string; base_version: number; created_at: string };
+const toDraft = (r: DraftRow): ConflictDraft => ({
+  id: r.id, characterId: r.character_id, userId: r.user_id, kind: r.kind,
+  payload: JSON.parse(r.payload_json), baseVersion: r.base_version, createdAt: r.created_at,
+});
+
+export function conflictDrafts(db: Db, characterId: string, userId: string): ConflictDraft[] {
+  return (db.prepare("SELECT * FROM conflict_drafts WHERE character_id = ? AND user_id = ? ORDER BY created_at DESC, rowid DESC")
+    .all(characterId, userId) as DraftRow[]).map(toDraft);
+}
+
+export function deleteConflictDraft(db: Db, id: string, characterId: string, userId: string): boolean {
+  return Number(db.prepare("DELETE FROM conflict_drafts WHERE id = ? AND character_id = ? AND user_id = ?").run(id, characterId, userId).changes) > 0;
+}

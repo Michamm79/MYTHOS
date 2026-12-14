@@ -178,5 +178,6 @@ Configured per evolution step on his power.
 - **Rules:** each campaign uses the built-in rules until the DM saves an edited copy (checked before saving), and can
   reset to the built-in rules.
 - **History:** every action, save, review, promotion and evolution is logged per character.
-- **Saving safely:** if two people edit the same character, the second save is refused with a "reload" message
-  instead of silently overwriting.
+- **Saving safely:** if two people edit the same character, the second save is refused instead of silently
+  overwriting, and **the refused changes are kept as a draft** for the person who made them (the last 20 per person
+  per character). They can compare it with the latest version and re-apply it, then clear it.

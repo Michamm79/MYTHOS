@@ -130,6 +130,13 @@ export function buildApp(opts: AppOptions): FastifyInstance {
     if (need === "edit" && role !== "dm" && !isOwner) throw new HttpError(403, "not-yours", "You can only change your own characters.");
     return { user, stored, role, isOwner, rules: store.campaignRules(db, stored.campaignId) };
   };
+  /** Someone else saved first: keep this person's changes as a draft so nothing is lost, then refuse the save. */
+  const conflict = (stored: store.StoredCharacter, userId: string, kind: "character" | "ability", payload: unknown, baseVersion: number) => {
+    const draft = store.saveConflictDraft(db, { characterId: stored.id, userId, kind, payload, baseVersion }, now());
+    return new HttpError(409, "conflict",
+      "Someone else saved this character while you were editing. Your changes were kept as a draft, so you can look at both and re-apply yours.",
+      { draftId: draft.id, currentVersion: stored.version });
+  };
   const logEvents = (campaignId: string, characterId: string, userId: string, events: StateEvent[]) =>
     events.forEach((e) => store.log(db, { campaignId, characterId, userId, kind: e.kind, message: e.message }, now()));
 
@@ -368,7 +375,7 @@ export function buildApp(opts: AppOptions): FastifyInstance {
     const { character, kept } = role === "dm" ? { character: incoming, kept: [] } : applyPlayerEdit(incoming, stored.character, rules);
     const checked = checkChangedAbilities(character, stored.character, rules);
     if (!store.updateCharacter(db, stored.id, checked, body.version, now()))
-      throw new HttpError(409, "conflict", "Someone else saved this character since you opened it. Reload to see their changes.");
+      throw conflict(stored, user.id, "character", incoming, body.version);
     store.log(db, { campaignId: stored.campaignId, characterId: stored.id, userId: user.id, kind: "saved", message: `${checked.name} was saved.` }, now());
     return view(store.getCharacter(db, stored.id)!, role, user.id, rules, { kept });
   });
@@ -383,6 +390,18 @@ export function buildApp(opts: AppOptions): FastifyInstance {
   app.get<{ Params: { id: string } }>("/api/characters/:id/history", async (req) => {
     const { stored } = characterAccess(req, req.params.id);
     return { history: store.characterHistory(db, stored.id) };
+  });
+
+  // ---- conflict drafts --------------------------------------------------------------------------
+  app.get<{ Params: { id: string } }>("/api/characters/:id/drafts", async (req) => {
+    const { stored, user } = characterAccess(req, req.params.id);
+    return { drafts: store.conflictDrafts(db, stored.id, user.id) };
+  });
+
+  app.delete<{ Params: { id: string; did: string } }>("/api/characters/:id/drafts/:did", async (req) => {
+    const { stored, user } = characterAccess(req, req.params.id);
+    if (!store.deleteConflictDraft(db, req.params.did, stored.id, user.id)) throw new HttpError(404, "not-found", "Draft not found.");
+    return { ok: true };
   });
 
   // ---- live sheet actions ----------------------------------------------------------------------
@@ -494,7 +513,7 @@ export function buildApp(opts: AppOptions): FastifyInstance {
     const { character, kept } = role === "dm" ? { character: incoming, kept: [] } : applyPlayerEdit(incoming, stored.character, rules);
     const checked = checkChangedAbilities(character, stored.character, rules);
     if (!store.updateCharacter(db, stored.id, checked, body.version, now()))
-      throw new HttpError(409, "conflict", "Someone else saved this character since you opened it. Reload to see their changes.");
+      throw conflict(stored, user.id, "ability", ability, body.version);
     const saved = checked.abilities.find((a) => a.id === ability.id)!;
     store.log(db, { campaignId: stored.campaignId, characterId: stored.id, userId: user.id, kind: "ability.saved",
       message: saved.status === "pending" ? `${saved.name} was sent to the DM for review.` : `${saved.name} was saved (${saved.status}).` }, now());
