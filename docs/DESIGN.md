@@ -143,3 +143,18 @@ Configured per evolution step on his power.
 - **Last stand** (evolving while the drain is at the edge): one more level of HP is added before × 1.5.
 - Recording an evolution keeps an **optional story note** and date in the power's history, and flags the power's abilities
   for the **"grow this ability"** step (built in M7: re-describe, AI re-proposes within the new ceilings, DM approves).
+
+## AI interpreter (M4)
+
+- **Flow:** the player's description → the AI proposes a structured ability → the rules engine checks and clamps it →
+  the result is saved as a draft for DM review. The AI never applies rules; the engine always has the last word.
+- **What the AI sees:** fixed principles (limit strength, never kind; interpret generously), plus this character's scores,
+  the power's affinity and stage, and the stage's limits per effect type as the engine computes them. When growing an
+  ability after an evolution, it also sees the current ability.
+- **What it returns:** every ability field, plus its reasoning, questions for the player (only if genuinely ambiguous) and
+  notes for the DM. The DM sees both the raw proposal and the engine's corrections with reasons.
+- **Model:** Claude Opus 5.5 with structured output, adaptive thinking at high effort, and a server-side fallback model if
+  a safety check declines. Failures (declined, cut off, not signed in, rate-limited, offline) become plain messages;
+  the DM can always enter an ability by hand.
+- **Offline mock:** a free keyword-based stand-in for development, tests and demos. It's checked exactly like the AI.
+- **Credentials** stay on the server; the browser never talks to the AI directly.

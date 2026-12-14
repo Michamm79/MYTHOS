@@ -255,7 +255,7 @@ export function checkAbility(input: Ability, ctx: AbilityContext): AbilityCheck 
   const minimumCosts = ability.actions.map((a, i) => {
     const min = minimumCost(ability, a.type, rules);
     if (a.rpCost < min) {
-      adjust(`actions[${i}].rpCost`, a.rpCost, min, `As a ${a.type.replace("-", " ")}, this ability costs at least ${min} RP for its dice, potency${ability.persistent ? ", persistence" : ""} and action type.`);
+      adjust(`actions[${i}].rpCost`, a.rpCost, min, `As ${a.type === "action" ? "an" : "a"} ${a.type.replace("-", " ")}, this ability costs at least ${min} RP for its dice, potency${ability.persistent ? ", persistence" : ""} and action type.`);
       a.rpCost = min;
     }
     return min;

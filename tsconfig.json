@@ -1,4 +1,14 @@
 {
   "files": [],
-  "references": [{ "path": "packages/rules-data" }, { "path": "packages/engine" }]
+  "references": [
+    {
+      "path": "packages/rules-data"
+    },
+    {
+      "path": "packages/engine"
+    },
+    {
+      "path": "packages/interpreter"
+    }
+  ]
 }
