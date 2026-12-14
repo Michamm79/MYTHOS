@@ -1,6 +1,7 @@
 # MYTHOS design decisions
 
-Decisions agreed with the DM. The Tejas Urre reference is the foundation where the two docs differ.
+Decisions agreed with the DM. This log is the source of truth: the original worldbuilding notes and power reference
+are no longer consulted; changes are decided in conversation and recorded here.
 All numbers below are defaults stored as data and can be changed without code changes.
 
 ## Scope
@@ -134,9 +135,11 @@ A module can pay missing RP, add a "roll normally" cost, show a status, and act 
 
 Configured per evolution step on his power.
 - The new max HP = his **full max HP for his level × 1.5**: any max HP lost so far is negated, and he heals to the new max.
-  E.g. 100 → 150. The new max becomes his baseline; later levels add on top, and a second evolution builds on it (150 → 225).
+  E.g. 100 → 150. The extra 50 becomes a permanent part of his max HP; later levels add on top as usual.
+- **Second evolution, same process:** his full max HP at whatever level he's reached (levels gained since, plus the
+  first evolution's boost) × 1.5. E.g. 100 → 150 at Evolution 1; two levels later 164; Evolution 2 → 246.
 - **Reroll option:** the player may reroll their hit dice for every level after the first, then × 1.5. The reroll replaces
   the stored HP rolls (it can come out lower).
-- **Last stand** (evolving while the drain is at the edge): one more level of HP is added before × 1.5 (from the reference).
+- **Last stand** (evolving while the drain is at the edge): one more level of HP is added before × 1.5.
 - Recording an evolution keeps an **optional story note** and date in the power's history, and flags the power's abilities
   for the **"grow this ability"** step (built in M7: re-describe, AI re-proposes within the new ceilings, DM approves).

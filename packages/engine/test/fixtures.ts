@@ -49,7 +49,7 @@ export function makeAbility(overrides: Partial<AbilityInput> = {}): Ability {
   });
 }
 
-// Abilities shaped like the four Tejas Urre Novice abilities, used to prove the engine supports the reference.
+// Abilities shaped like the four Tejas Urre Novice abilities, used to prove the engine supports them.
 export const soulBladeLike = (o: Partial<AbilityInput> = {}) => makeAbility({
   id: "soul-blade", name: "Soul Blade", persistent: true,
   components: [{ category: "melee-damage", summary: "Greatsword of soul flame.", dice: { count: 1, die: "d6" }, delivery: "attack", range: { kind: "reach", feet: 10 } }],

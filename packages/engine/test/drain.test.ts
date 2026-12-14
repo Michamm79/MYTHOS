@@ -11,7 +11,7 @@ const ok = <T,>(r: ActionResult<T>) => {
   return r;
 };
 
-// Level 10, d8 (drain costs 5 HP per RP), normal max HP set to 100 to match the reference's examples.
+// Level 10, d8 (drain costs 5 HP per RP), normal max HP set to 100 for round numbers.
 const drainer = (config: Record<string, unknown> = {}) =>
   makeCharacter({
     level: 10,

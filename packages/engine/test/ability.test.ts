@@ -16,7 +16,7 @@ const check = (a: Ability, o?: Parameters<typeof ctx>[0]) => checkAbility(a, ctx
 const paths = (r: ReturnType<typeof check>) => r.adjustments.map((a) => a.path);
 const codes = (r: ReturnType<typeof check>) => r.issues.map((i) => i.code);
 
-describe("the reference's Novice abilities pass unchanged", () => {
+describe("Tejas-like Novice abilities pass unchanged", () => {
   const library = [soulBladeLike(), soulArmorLike(), teamBuffLike(), flameSenseLike()];
   it.each(library.map((a) => [a.name, a] as const))("%s", (_name, ability) => {
     const r = check(ability, { library });

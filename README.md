@@ -26,7 +26,7 @@ The rules themselves (affinities, mastery ceilings, gear schedules, species, fea
 packages/
   rules-data/   Rules as editable JSON (data/) + the schemas that validate them (src/)
   engine/       Pure rules logic: no AI, database or network. Fully tested.
-docs/           Worldbuilding notes, the Tejas Urre reference, and DESIGN.md (agreed decisions)
+docs/           DESIGN.md (agreed decisions, the source of truth) and the original planning documents
 ```
 
 ## Development

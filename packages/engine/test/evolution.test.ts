@@ -11,7 +11,7 @@ const ok = <T,>(r: ActionResult<T>) => {
 const surge = { multiplier: 1.5, allowReroll: true, lastStandExtraLevels: 1 };
 const track: PowerInput["evolutionTrack"] = twoEvolutionTrack!.map((e) => ({ ...e, hpSurge: surge }));
 
-// Level 10, d8, Con +2; normal max HP set to 120 to match the reference's examples.
+// Level 10, d8, Con +2; normal max HP set to 120 for round numbers.
 const hero = (stage = "adept", applied = 0, extra: Partial<PowerInput> = {}) =>
   makeCharacter({
     level: 10,
@@ -64,7 +64,14 @@ describe("evolution HP surge: full max HP × 1.5, fully healed", () => {
     // Without a roll, one level is the hit-die average + Con: 5 + 2 = 7 → (120 + 7) × 1.5 = 190
     expect(evolve(edge).surge!.newMaxHp).toBe(190);
   });
-  it("a second evolution builds on the first: 120 → 180 → 270", () => {
+  it("leveling up between evolutions: the second uses his max HP at his new level, boost included", () => {
+    const first = evolve(freshState(c, rs)); // level 10: 120 → 180
+    const leveled = { ...first.character, level: 12 }; // two more levels at 5 + 2 each: 194
+    expect(normalMaxHp(leveled, rs)).toBe(194);
+    const second = ok(evolveCharacterPower(leveled, freshState(leveled, rs), rs, "flame"));
+    expect(second.surge).toMatchObject({ fullMaxHp: 194, newMaxHp: 291 });
+  });
+  it("a second evolution at the same level builds on the first: 120 → 180 → 270", () => {
     const first = evolve(freshState(c, rs));
     const second = ok(evolveCharacterPower(first.character, first.state, rs, "flame"));
     expect(second.surge).toMatchObject({ oldMaxHp: 180, newMaxHp: 270 });
