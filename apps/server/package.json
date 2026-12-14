@@ -1,0 +1,21 @@
+{
+  "name": "@mythos/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@mythos/engine": "workspace:*",
+    "@mythos/interpreter": "workspace:*",
+    "@mythos/rules-data": "workspace:*",
+    "fastify": "^5.12.9",
+    "zod": "^3.24.0"
+  }
+}

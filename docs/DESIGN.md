@@ -158,3 +158,25 @@ Configured per evolution step on his power.
   the DM can always enter an ability by hand.
 - **Offline mock:** a free keyword-based stand-in for development, tests and demos. It's checked exactly like the AI.
 - **Credentials** stay on the server; the browser never talks to the AI directly.
+
+## Server and roles (M5)
+
+- **Accounts:** username + password. A DM creates a campaign and shares its **join code**; players join with it.
+  The DM can replace the code at any time.
+- **Who can do what:**
+  - Every campaign member can read every character in the campaign; players change only their own.
+  - **DM-only:** promoting powers, recording evolutions, power traits and evolution tracks, narrative cues, mutations,
+    RP/max-HP adjustments, approving abilities and affinities, handing out items, resetting a live sheet, editing rules.
+  - When a player's save touches a DM-only field, the save still goes through, that field is kept as it was, and the
+    player is told which fields need the DM.
+  - New powers a player adds start at Novice with no special modules. Players can't remove a power.
+- **Abilities:** a player describes it → the AI proposes → the engine checks → the player saves a private draft or
+  submits it. Submitted and edited abilities wait in the DM's **review queue**; only approved abilities can be cast.
+  The DM can edit before approving; rule errors block approval unless the DM approves anyway.
+  After an evolution, the power's abilities appear in the queue as "ready to grow".
+- **Affinities:** players propose new ones (pending, with a warning on the character); the DM approves or removes them.
+- **Rules:** each campaign uses the built-in rules until the DM saves an edited copy (checked before saving), and can
+  reset to the built-in rules.
+- **History:** every action, save, review, promotion and evolution is logged per character.
+- **Saving safely:** if two people edit the same character, the second save is refused with a "reload" message
+  instead of silently overwriting.
