@@ -17,8 +17,8 @@ The rules themselves (affinities, mastery ceilings, gear schedules, species, fea
 | M4 | AI interpreter (Claude + offline mock) | ✅ |
 | M5 | Server and database (campaigns, roles, DM review) | ✅ |
 | M6 | Character screens | ✅ |
-| M7 | Ability screens and DM rules editor | next |
-| M8 | Finishing: running it locally, user guide | |
+| M7 | Ability screens and DM rules editor | ✅ |
+| M8 | Finishing: running it locally, user guide | next |
 
 ## Layout
 

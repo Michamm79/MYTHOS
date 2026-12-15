@@ -5,7 +5,7 @@ import type { Character, CharacterState, HpSurge, Ruleset } from "@mythos/rules-
 import type { Roller } from "./dice.js";
 import { effectiveMaxHp, normalMaxHp, type StateEvent } from "./hp.js";
 import { dieFaces } from "./lookup.js";
-import { applyEvolution } from "./power.js";
+import { applyEvolution, stageName } from "./power.js";
 import { abilityModifier, averageHpPerLevel, clampLevel, finalAbilityScores } from "./stats.js";
 import type { ActionResult } from "./state.js";
 import { traitStatuses } from "./traits/registry.js";
@@ -138,7 +138,7 @@ export function evolveCharacterPower(
   };
   const s = structuredClone(state);
   const events: StateEvent[] = [
-    { kind: "evolution", message: `${power.name}: ${evolved.evolution.name}. ${evolved.fromStage} → ${evolved.power.masteryStage}.` },
+    { kind: "evolution", message: `${power.name}: ${evolved.evolution.name}. ${stageName(evolved.fromStage, rules)} → ${stageName(evolved.power.masteryStage, rules)}.` },
   ];
 
   if (surge) {

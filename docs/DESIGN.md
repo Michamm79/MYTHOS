@@ -199,3 +199,36 @@ Configured per evolution step on his power.
   - The DM additionally sees item giving and the live-sheet reset.
 - **Drafts on screen:** a refused save shows a "Saved draft" banner with **Re-apply mine**, **Download** (as a
   file) and **Discard**.
+
+## Ability and DM screens (M7)
+
+- **Making an ability:**
+  - On the Magic tab, "+ New ability" under a power. The player describes it in their own words (plus how it looks
+    and what should happen, both optional) and taps **Build it**.
+  - The AI proposes; the engine caps the numbers for the power's stage and lists every change it made.
+  - The player can **Adjust numbers**: dice, range, area, movement, targets, bonus, potency, duration and RP cost.
+    It is re-checked live, with the stage's limits shown next to each part.
+  - Then **Save draft** (private) or **Send to DM**.
+- **DM review:**
+  - The campaign page has a **Review queue** with submitted abilities, ready-to-grow abilities and proposed affinities.
+  - Opening an ability shows the same screen with a **DM review** box: a note to the player (kept in History),
+    **Send back** or **Approve**. The DM can adjust numbers first ("Approve with my changes"), and can tick
+    "keep these numbers even above the limits".
+  - Rule errors ask "Approve anyway?".
+- **Growing after an evolution:** the ability shows "can grow"; the player re-describes it within the new limits and
+  sends it. It keeps working as it was until the DM approves the new version.
+- **Powers (DM, Magic tab):**
+  - **Promote** one stage. A gated stage says it needs an evolution.
+  - **Record evolution**, with a story note and when it happened. If the evolution has an HP surge, the DM picks
+    "Keep HP rolls" or "Player rerolls" (enter each level's roll, or "Roll for me"). A preview shows the new max HP
+    before recording; a last stand asks for the extra level's HP (empty = average).
+  - **Power settings:** the evolution track (name, stage it unlocks, HP surge × and reroll) plus traits and story cues
+    as JSON. Labelled as Tejas Urre only; other powers leave it empty.
+- **Mutations (DM, Edit tab):** add, edit or remove at any time (name, Geld/other, what it does, how it happened).
+- **Rules editor (DM, campaign page → Rules):**
+  - Forms for ability limits per stage, RP costs, Academy gear (roll bonus, no-gear reach, buff/debuff target
+    tables, group size), potions and elixirs, and rests.
+  - **Advanced** edits everything else as JSON, with download and load from file.
+  - Every save is checked first; **Reset** returns to the built-in rules.
+  - Affinities added in the campaign are kept separately, so saving the rules never freezes a pending one.
+

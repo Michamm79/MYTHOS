@@ -8,6 +8,9 @@ import { Campaigns } from "./pages/Campaigns";
 import { Campaign } from "./pages/Campaign";
 import { NewCharacter } from "./pages/NewCharacter";
 import { CharacterPage } from "./pages/Character";
+import { AbilityPage } from "./pages/Ability";
+import { ReviewPage } from "./pages/Review";
+import { RulesPage } from "./pages/Rules";
 
 export function App() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -39,6 +42,9 @@ export function App() {
         {route.page === "campaign" && <Campaign id={route.id} user={user} />}
         {route.page === "new-character" && <NewCharacter campaignId={route.campaignId} />}
         {route.page === "character" && <CharacterPage id={route.id} tab={route.tab} />}
+        {route.page === "ability" && <AbilityPage key={route.abilityId} characterId={route.characterId} abilityId={route.abilityId} powerId={route.powerId} />}
+        {route.page === "review" && <ReviewPage campaignId={route.campaignId} />}
+        {route.page === "rules" && <RulesPage campaignId={route.campaignId} />}
       </main>
     </>
   );

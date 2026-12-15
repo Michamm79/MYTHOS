@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { ABILITY_KEYS, type AbilityKey, type Character, type Ruleset } from "@mythos/rules-data";
-import { dieFaces, rulesIndex, stageName } from "@mythos/engine";
+import { currentCues, dieFaces, rulesIndex, stageName } from "@mythos/engine";
 import { ApiError, api } from "../api";
 import { href } from "../router";
 import type { ActionResponse, CharacterView, ConflictDraft, HistoryEntry } from "../types";
 import { Banner, Chips, ErrorBanner, Field, IssueList, Loading, Segmented, Stepper, signed, useLoad, useToast } from "../components/ui";
 import { ABILITY_NAMES } from "../lib/builder";
+import { PowerDmControls } from "../components/PowerDm";
 
 type Tab = "live" | "sheet" | "magic" | "edit" | "history";
 const TABS: { id: Tab; label: string }[] = [
@@ -85,7 +86,7 @@ export function CharacterPage({ id, tab: tabParam }: { id: string; tab?: string 
 
       {tab === "live" && <LiveTab view={view} rules={rules} onChange={(r) => setView({ ...view, state: r.state, traitStatuses: r.traitStatuses })} toast={toast.show} />}
       {tab === "sheet" && <SheetTab view={view} />}
-      {tab === "magic" && <MagicTab view={view} rules={rules} />}
+      {tab === "magic" && <MagicTab view={view} rules={rules} onView={setView} toast={toast.show} />}
       {tab === "edit" && view.canEdit && <EditTab view={view} rules={rules} onSaved={(v) => { setView(v); toast.show("good", "Saved."); }} onConflict={onConflict} toast={toast.show} />}
       {tab === "history" && <HistoryTab id={id} />}
       {toast.node}
@@ -161,7 +162,7 @@ function LiveTab({ view, rules, onChange, toast }: { view: CharacterView; rules:
                 : a.actions.map((x) => <button key={x.type} className="small primary" disabled={busy} onClick={() => act({ type: "cast", abilityId: a.id, action: x.type })}>Use{a.actions.length > 1 ? ` (${x.type.replace("-", " ")})` : ""}</button>))}
             </div>
           );
-        }) : <p className="muted">No approved abilities yet. Abilities are created on the Magic tab (coming with the ability screens).</p>}
+        }) : <p className="muted">No approved abilities yet. Create them on the Magic tab; the DM approves them.</p>}
         {canAct && state.activeAbilities.length > 0 && <button disabled={busy} onClick={() => act({ type: "end-battle" })}>End battle</button>}
       </div>
 
@@ -280,7 +281,12 @@ function SheetTab({ view }: { view: CharacterView }) {
 
 // ---- Magic ------------------------------------------------------------------------------------------
 
-function MagicTab({ view, rules }: { view: CharacterView; rules: Ruleset }) {
+function MagicTab({ view, rules, onView, toast }: {
+  view: CharacterView;
+  rules: Ruleset;
+  onView: (v: CharacterView) => void;
+  toast: (k: "good" | "error" | "info" | "warn", t: string) => void;
+}) {
   const { character } = view;
   const affinityName = (id: string) => rules.affinities.find((a) => a.id === id)?.name ?? id;
   return (
@@ -297,6 +303,7 @@ function MagicTab({ view, rules }: { view: CharacterView; rules: Ruleset }) {
           <div key={p.id} className="card stack">
             <div className="row spread"><h2>{p.name}</h2><span className="badge">{stageName(p.masteryStage, rules)}</span></div>
             <small>{affinityName(p.affinityId)}{p.description ? ` · ${p.description}` : ""}</small>
+            {currentCues(p).map((c, i) => <small key={i}><strong>{c.label}:</strong> {c.text}</small>)}
             {p.evolutionLog.length > 0 && (
               <div>
                 <h3>Evolutions</h3>
@@ -305,16 +312,17 @@ function MagicTab({ view, rules }: { view: CharacterView; rules: Ruleset }) {
             )}
             <h3>Abilities</h3>
             {abilities.length ? abilities.map((a) => (
-              <div key={a.id} style={{ borderTop: "1px solid var(--line)", paddingTop: "0.5rem" }}>
-                <div className="row spread"><strong>{a.name}</strong><span className={`badge ${a.status}`}>{a.status}</span></div>
+              <a key={a.id} href={href({ page: "ability", characterId: view.id, abilityId: a.id })}
+                style={{ borderTop: "1px solid var(--line)", paddingTop: "0.5rem", color: "inherit", textDecoration: "none", display: "block" }}>
+                <div className="row spread"><strong>{a.name} ›</strong><span className={`badge ${a.pendingGrowth ? "approved" : a.status}`}>{a.pendingGrowth ? "can grow" : a.status}</span></div>
                 <small>{a.expectedResult || a.description}</small>
-                {a.pendingGrowth && <Banner kind="info">Ready to grow after an evolution.</Banner>}
-              </div>
+              </a>
             )) : <p className="muted">None yet.</p>}
+            {view.canEdit && <a className="button block" href={href({ page: "ability", characterId: view.id, abilityId: "new", powerId: p.id })}>+ New ability</a>}
+            {view.isDm && <PowerDmControls view={view} power={p} rules={rules} onView={onView} toast={toast} />}
           </div>
         );
       })}
-      <Banner kind="info">Creating abilities by describing them, and the DM's review screen, come in the next milestone.</Banner>
     </div>
   );
 }
@@ -402,7 +410,33 @@ function EditTab({ view, rules, onSaved, onConflict, toast }: {
           <h2>DM adjustments</h2>
           <Field label="Max HP adjustment"><Stepper label="max HP adjustment" value={edit.maxHpAdjustment} min={-100} max={500} onChange={(v) => setEdit({ ...edit, maxHpAdjustment: v })} /></Field>
           <Field label="RP bonus"><Stepper label="RP bonus" value={edit.rpBonus} min={-20} max={50} onChange={(v) => setEdit({ ...edit, rpBonus: v })} /></Field>
-          <small>Promotions, evolutions and mutations come with the DM screens in the next milestone.</small>
+          <small>Promotions and evolutions are on the Magic tab.</small>
+        </div>
+      )}
+
+      {view.isDm && (
+        <div className="card stack">
+          <h2>Mutations</h2>
+          <small>Geld mutations and other permanent changes. Add one whenever it happens.</small>
+          {edit.mutations.map((m, i) => {
+            const setM = (patch: Partial<typeof m>) => setEdit({ ...edit, mutations: edit.mutations.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+            return (
+              <div key={m.id} className="stack" style={{ borderTop: "1px solid var(--line)", paddingTop: "0.5rem" }}>
+                <div className="row">
+                  <input className="grow" value={m.name} aria-label="Mutation name" onChange={(e) => setM({ name: e.target.value })} />
+                  <select value={m.origin} onChange={(e) => setM({ origin: e.target.value as "geld" | "other" })}>
+                    <option value="geld">Geld</option><option value="other">Other</option>
+                  </select>
+                </div>
+                <Field label="What it does"><textarea rows={2} value={m.description} onChange={(e) => setM({ description: e.target.value })} /></Field>
+                <Field label="How it happened" hint="optional"><input value={m.acquired} onChange={(e) => setM({ acquired: e.target.value })} /></Field>
+                <button className="small ghost danger" onClick={() => setEdit({ ...edit, mutations: edit.mutations.filter((_, j) => j !== i) })}>Remove</button>
+              </div>
+            );
+          })}
+          <button className="small" onClick={() => setEdit({ ...edit, mutations: [...edit.mutations, { id: `mut-${Date.now().toString(36)}`, name: "New mutation", origin: "geld", description: "", acquired: "", traits: [] }] })}>
+            + Add mutation
+          </button>
         </div>
       )}
 

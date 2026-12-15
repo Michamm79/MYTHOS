@@ -285,4 +285,13 @@ describe("affinities and rules", () => {
     expect((await dm.put(`/api/campaigns/${campaignId}/rules`, { ruleset: broken })).status).toBe(400);
     expect((await dm.del(`/api/campaigns/${campaignId}/rules`)).body.ruleset.resonance.base).toBe(6);
   });
+  it("saving the rules doesn't freeze a pending affinity", async () => {
+    await player.post(`/api/campaigns/${campaignId}/affinities`, { name: "Insects" });
+    const { ruleset } = (await dm.get(`/api/campaigns/${campaignId}/rules`)).body;
+    expect(ruleset.affinities.find((a: any) => a.id === "insects").status).toBe("pending");
+    await dm.put(`/api/campaigns/${campaignId}/rules`, { ruleset });
+    await dm.post(`/api/campaigns/${campaignId}/affinities/insects/approve`);
+    const after = (await dm.get(`/api/campaigns/${campaignId}/rules`)).body.ruleset;
+    expect(after.affinities.filter((a: any) => a.id === "insects")).toMatchObject([{ status: "approved" }]);
+  });
 });

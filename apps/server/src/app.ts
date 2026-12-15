@@ -26,6 +26,7 @@ import {
   longRest,
   previewLevelUp,
   promotePower,
+  stageName,
   randomRoller,
   shortRest,
   takeDamage,
@@ -274,7 +275,9 @@ export function buildApp(opts: AppOptions): FastifyInstance {
     }
     const problems = checkRulesetIntegrity(ruleset);
     if (problems.length) throw new HttpError(400, "invalid-rules", `The rules have problems: ${problems.join("; ")}`, problems);
-    store.setCampaignRules(db, campaign.id, ruleset);
+    // Affinities added in this campaign live in their own table (so approvals keep working); don't freeze copies.
+    const campaignOwn = new Set(store.campaignAffinities(db, campaign.id).map((a) => a.id));
+    store.setCampaignRules(db, campaign.id, { ...ruleset, affinities: ruleset.affinities.filter((a) => !campaignOwn.has(a.id)) });
     store.log(db, { campaignId: campaign.id, userId: user.id, kind: "rules", message: "The DM updated the campaign rules." }, now());
     return { ruleset: store.campaignRules(db, campaign.id), custom: true };
   });
@@ -569,7 +572,7 @@ export function buildApp(opts: AppOptions): FastifyInstance {
         : new HttpError(409, "needs-evolution", `${power.name} needs "${r.evolution.name}" to go further. Record the evolution instead.`);
     const character = { ...stored.character, powers: stored.character.powers.map((p) => (p.id === power.id ? r.power : p)) };
     if (!store.updateCharacter(db, stored.id, character, stored.version, now())) throw new HttpError(409, "conflict", "Please try again.");
-    store.log(db, { campaignId: stored.campaignId, characterId: stored.id, userId: user.id, kind: "power.promoted", message: `${power.name} was promoted to ${r.power.masteryStage}.` }, now());
+    store.log(db, { campaignId: stored.campaignId, characterId: stored.id, userId: user.id, kind: "power.promoted", message: `${power.name} was promoted to ${stageName(r.power.masteryStage, rules)}.` }, now());
     return view(store.getCharacter(db, stored.id)!, role, user.id, rules);
   });
 

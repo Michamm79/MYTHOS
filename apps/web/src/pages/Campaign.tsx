@@ -88,8 +88,17 @@ export function Campaign({ id, user }: { id: string; user: User }) {
         </div>
       )}
 
-      {isDm && characters.some((c) => c.pendingAbilities > 0) && (
-        <Banner kind="info">Some abilities are waiting for your review. The review screen comes with the ability screens (next milestone).</Banner>
+      {isDm && (
+        <div className="card stack">
+          <h2>DM tools</h2>
+          {characters.some((c) => c.pendingAbilities > 0) && <Banner kind="info">Some abilities are waiting for your review.</Banner>}
+          <div className="grid-2">
+            <a className="button" href={href({ page: "review", campaignId: id })}>
+              Review queue{characters.reduce((n, c) => n + c.pendingAbilities, 0) ? ` (${characters.reduce((n, c) => n + c.pendingAbilities, 0)})` : ""}
+            </a>
+            <a className="button" href={href({ page: "rules", campaignId: id })}>Rules{campaign.customRules ? " (edited)" : ""}</a>
+          </div>
+        </div>
       )}
 
       <div className="card">
