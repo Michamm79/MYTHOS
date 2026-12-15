@@ -164,7 +164,7 @@ describe("the ability workflow: describe → propose → submit → DM review �
     expect(proposed.status).toBe(200);
     expect(proposed.body.ability.components[0]).toMatchObject({ category: "movement", speed: { mode: "fly", feet: 10 } });
     expect(proposed.body.adjustments[0].reason).toMatch(/Novice fly speeds are at most 10 ft/);
-    expect(proposed.body.source).toBe("Offline mock");
+    expect(proposed.body.source).toBe("Offline helper (no AI)");
 
     // 2. Submitting sends it to the DM; it can't be used yet.
     const aid = proposed.body.ability.id;

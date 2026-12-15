@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
+    "@fastify/static": "^11.0.0",
     "@mythos/engine": "workspace:*",
     "@mythos/interpreter": "workspace:*",
     "@mythos/rules-data": "workspace:*",

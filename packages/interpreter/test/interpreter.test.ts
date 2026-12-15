@@ -127,6 +127,19 @@ describe("the offline mock interpreter", () => {
     expect(r.ability.components[0]!.speed).toEqual({ mode: "fly", feet: 10 });
     expect(r.check.issues.filter((i) => i.severity === "error")).toEqual([]);
   });
+  it("reads word forms, areas, target counts and a second effect", () => {
+    const boom = mockProposal(req("The bolt explodes on impact, catching everyone near the target."));
+    expect(boom.components[0]).toMatchObject({ category: "area-damage", area: { shape: "radius", feet: 10 } });
+    expect(mockProposal(req("I breathe a cone of frost.")).components[0]!.area).toEqual({ shape: "cone", feet: 15 });
+    expect(mockProposal(req("I shoot bolts at three enemies.")).components[0]!.targets).toBe(3);
+    const shove = mockProposal(req("I punch with a fist of stone and knock them back."));
+    expect(shove.components.map((c) => c.category)).toEqual(["melee-damage", "control"]);
+    expect(shove.governingAbility).toBe("str");
+  });
+  it("lets the player's description decide over the old look when growing", () => {
+    const p = mockProposal({ ...req("Now it explodes, hitting everyone around the target."), look: "I hurl a bolt of fire." });
+    expect(p.components[0]!.category).toBe("area-damage");
+  });
   it("asks a question when it can't tell what the ability does, and refuses an empty description", async () => {
     expect(mockProposal(req("Something odd.")).questionsForPlayer).toHaveLength(1);
     expect(await new MockInterpreter().interpret(req("  "))).toMatchObject({ ok: false, code: "incomplete" });

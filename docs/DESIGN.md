@@ -232,3 +232,18 @@ Configured per evolution step on his power.
   - Every save is checked first; **Reset** returns to the built-in rules.
   - Affinities added in the campaign are kept separately, so saving the rules never freezes a pending one.
 
+## Running it (M8)
+
+- **One computer runs MYTHOS; phones use a browser.** `pnpm start` builds the app and serves it on the home Wi-Fi,
+  printing the address to open. No hosting costs. Away from home, a private network such as Tailscale works
+  without opening anything to the internet.
+- **The server delivers the app itself** (one address). index.html is never cached, so phones get updates on reload.
+- **Backups:** a consistent copy of the database is made at start and every 24 hours into `backups/` (newest 14
+  kept), plus `pnpm backup` on demand. Restoring is copying a backup over `mythos.db` while stopped.
+- **The offline helper is the default "AI"** and is free. It reads word forms ("explodes", "flying"), areas
+  ("everyone near the target", "a cone"), target counts ("three enemies") and a second effect ("punch and knock
+  back"), and picks the governing score from the effect. It is labelled "Offline helper (no AI)" everywhere and
+  tells the DM to check its numbers. Players refine its drafts with **Adjust numbers**; the rules engine checks
+  everything the same way it checks the live AI.
+- **The live AI is opt-in** (`MYTHOS_INTERPRETER=claude`) and billed per "Build it".
+

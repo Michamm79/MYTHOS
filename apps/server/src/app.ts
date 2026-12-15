@@ -1,5 +1,8 @@
 // The MYTHOS API. Every rule decision is the engine's; this layer handles who may do what,
 // storage, and turning engine results into JSON for the screens.
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import cookie from "@fastify/cookie";
 import { z } from "zod";
@@ -52,6 +55,8 @@ export interface AppOptions {
   /** Send the session cookie only over HTTPS (turn on when served over HTTPS). */
   secureCookies?: boolean;
   logger?: boolean;
+  /** Folder with the built web app (apps/web/dist). When set, the server delivers the app too. */
+  webRoot?: string;
 }
 
 export class HttpError extends Error {
@@ -101,8 +106,26 @@ export function buildApp(opts: AppOptions): FastifyInstance {
   });
 
   app.addHook("preHandler", async (req) => {
-    req.user = userForSession(db, req.cookies[SESSION_COOKIE], now());
+    if (req.url.startsWith("/api/")) req.user = userForSession(db, req.cookies[SESSION_COOKIE], now());
   });
+
+  // The web app: hashed asset files can be cached for good; index.html is always checked again.
+  if (opts.webRoot && existsSync(join(opts.webRoot, "index.html"))) {
+    app.register(fastifyStatic, {
+      root: opts.webRoot,
+      cacheControl: false,
+      setHeaders: (res, path) => {
+        // Depending on the version this is the raw response or the reply; both can set a header.
+        const r = res as unknown as { setHeader?: (k: string, v: string) => void; header?: (k: string, v: string) => void };
+        const value = path.endsWith(".html") ? "no-cache" : "public, max-age=31536000, immutable";
+        if (r.setHeader) r.setHeader("cache-control", value);
+        else r.header?.("cache-control", value);
+      },
+    });
+  }
+  app.setNotFoundHandler((req, reply) =>
+    reply.status(404).send({ error: { code: "not-found", message: req.url.startsWith("/api/") ? "No such API route." : "Page not found." } }),
+  );
 
   // ---- helpers --------------------------------------------------------------------------------
   const me = (req: FastifyRequest): User => {

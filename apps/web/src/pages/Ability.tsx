@@ -22,6 +22,9 @@ interface Proposal {
 export function AbilityPage({ characterId, abilityId, powerId: powerParam }: { characterId: string; abilityId: string; powerId?: string }) {
   const { data: view, setData: setView, error, reload } = useLoad(() => api.get<CharacterView>(`/api/characters/${characterId}`), [characterId]);
   const rulesLoad = useCampaignRules(view?.campaignId);
+  const config = useLoad(() => api.get<{ interpreter: string }>("/api/config"), []);
+  const helper = config.data?.interpreter ?? "The helper";
+  const offline = /offline/i.test(helper);
   const rules = rulesLoad.data?.ruleset;
   const toast = useToast();
 
@@ -175,9 +178,12 @@ export function AbilityPage({ characterId, abilityId, powerId: powerParam }: { c
             <textarea rows={2} value={f.expectedResult} onChange={(e) => setF({ expectedResult: e.target.value })} />
           </Field>
           <button className="primary block" disabled={!canDescribe || busy !== null} onClick={propose}>
-            {busy === "propose" ? "Thinking… (this can take a minute)" : ability ? "Ask again" : "Build it"}
+            {busy === "propose" ? (offline ? "Building…" : "Thinking… (this can take a minute)") : ability ? "Ask again" : "Build it"}
           </button>
-          <small>The AI suggests numbers, then the rules cap them for {power ? stageName(power.masteryStage, rules) : "this stage"}. It decides how strong, never what kind of thing.</small>
+          <small>
+            {offline ? "The offline helper (no AI) reads your words and drafts numbers" : "The AI drafts numbers"}, then the rules cap them for {power ? stageName(power.masteryStage, rules) : "this stage"}.
+            They decide how strong, never what kind of thing.{offline ? " If the draft misses something, use Adjust numbers." : ""}
+          </small>
         </div>
       )}
 

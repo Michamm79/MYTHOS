@@ -1,5 +1,7 @@
 // SQLite storage (Node's built-in driver). Characters and their live state are stored as JSON
 // documents validated by the shared schemas; everything relational (users, campaigns, roles) is in tables.
+import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 const MIGRATIONS: string[] = [
@@ -101,4 +103,18 @@ export function tx<T>(db: Db, fn: () => T): T {
     db.exec("ROLLBACK");
     throw e;
   }
+}
+
+/**
+ * Writes a consistent copy of the database into `dir` (safe while the server runs) and keeps the newest `keep`.
+ * Returns the new file's path.
+ */
+export function backupDb(db: Db, dir: string, keep = 14, at: Date = new Date()): string {
+  mkdirSync(dir, { recursive: true });
+  const stamp = at.toISOString().slice(0, 19).replace(/[:T]/g, "-");
+  const file = join(dir, `mythos-${stamp}.db`);
+  if (!existsSync(file)) db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
+  const old = readdirSync(dir).filter((f) => /^mythos-.*\.db$/.test(f)).sort().slice(0, -keep);
+  for (const f of old) rmSync(join(dir, f));
+  return file;
 }

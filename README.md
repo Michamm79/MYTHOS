@@ -6,6 +6,11 @@ Players describe abilities in plain language; an AI turns each description into 
 ability; a deterministic rules engine checks it against the character's mastery and stats; the DM has the final say.
 The rules themselves (affinities, mastery ceilings, gear schedules, species, feats…) are editable data, not code.
 
+## Using it
+
+See **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**: set up once, then `pnpm start` and open the printed address
+on phones on the same Wi-Fi. It's free to run; the live AI is optional.
+
 ## Status
 
 | Milestone | Scope | State |
@@ -14,11 +19,11 @@ The rules themselves (affinities, mastery ceilings, gear schedules, species, fea
 | M1 | Character rules: scores, proficiency, HP, RP, feats, validation, level-up preview | ✅ |
 | M2 | Ability limits: mastery ceilings, category profiles, gear, evolutions, minimum RP cost | ✅ |
 | M3 | Live sheet: HP/RP, rests, hit dice, elixirs, casting, power traits (life-force drain), evolution HP surge | ✅ |
-| M4 | AI interpreter (Claude + offline mock) | ✅ |
+| M4 | AI interpreter (Claude + free offline helper) | ✅ |
 | M5 | Server and database (campaigns, roles, DM review) | ✅ |
 | M6 | Character screens | ✅ |
 | M7 | Ability screens and DM rules editor | ✅ |
-| M8 | Finishing: running it locally, user guide | next |
+| M8 | Finishing: one-command start on home Wi-Fi, backups, user guide | ✅ |
 
 ## Layout
 
@@ -26,10 +31,12 @@ The rules themselves (affinities, mastery ceilings, gear schedules, species, fea
 packages/
   rules-data/   Rules as editable JSON (data/) + the schemas that validate them (src/)
   engine/       Pure rules logic: no AI, database or network. Fully tested.
-  interpreter/  Description → AI proposal → engine check. Claude (server-side) or an offline mock.
+  interpreter/  Description → AI proposal → engine check. Claude (server-side) or the free offline helper.
 apps/
-  server/       The API: accounts, campaigns, DM/player roles, characters, live sheet, ability review (SQLite)
-docs/           DESIGN.md (agreed decisions, the source of truth) and the original planning documents
+  server/       The API: accounts, campaigns, DM/player roles, characters, live sheet, ability review (SQLite).
+                Also delivers the built web app, and backs up the database.
+  web/          The phone-first app (React). Runs the rules engine in the browser for live previews.
+docs/           DESIGN.md (agreed decisions, the source of truth), USER-GUIDE.md, and the original planning documents
 ```
 
 ## Development
@@ -40,9 +47,11 @@ Requires Node 22+ and pnpm.
 pnpm install
 pnpm test        # run all tests
 pnpm typecheck   # type-check every package
-pnpm server                                                     # start the API on http://127.0.0.1:3000
+pnpm start                                                      # build the app and serve it on your Wi-Fi
+pnpm backup                                                     # back up the database now
+pnpm server                                                     # API only, this computer, for development
 pnpm web                                                        # in a second terminal: the app on http://127.0.0.1:5173
-pnpm interpret "Wings of fire let me fly."                      # try the interpreter offline (free)
+pnpm interpret "Wings of fire let me fly."                      # try the offline helper (free)
 pnpm interpret --stage specialist --gear "A bolt of fire."      # other stage, with Academy gear
 pnpm interpret --live "A bolt of fire."                         # real Claude call (billed)
 ```
